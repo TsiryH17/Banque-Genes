@@ -15,8 +15,10 @@ function PastilleEtat({ produit, t }) {
 }
 
 export function Vignette({ produit, t }) {
-  if (produit.photo) {
-    return <img src={produit.photo} alt={produit.nom} loading="lazy" />;
+  const [casse, setCasse] = useState(false);
+  if (produit.photo && !casse) {
+    return <img src={produit.photo} alt={produit.nom} loading="lazy"
+                onError={() => setCasse(true)} />;
   }
   return (
     <span className="site-image-vide">

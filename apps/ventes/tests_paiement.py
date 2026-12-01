@@ -365,3 +365,36 @@ class CatalogueVersCommande(Base):
         self.accession.save()
         reponse = self.client.get(f"/api/catalogue/{self.accession.numero}/")
         self.assertEqual(reponse.status_code, 404)
+
+
+class PhotoDeLaBoutique(Base):
+    """Une variété, une photo : le sac de 5 kg et le sac de 10 kg montrent la
+    même plante sans qu'on ait à la verser deux fois."""
+
+    def fiche(self):
+        return self.client.get("/api/boutique/").data["results"][0]
+
+    def test_sans_photo_nulle_part_la_boutique_n_en_invente_pas(self):
+        fiche = self.fiche()
+        self.assertIsNone(fiche["photo"])
+        self.assertIsNone(fiche["photo_origine"])
+
+    def test_la_photo_de_l_accession_sert_au_produit(self):
+        self.accession.photo = image_minimale()
+        self.accession.save()
+        fiche = self.fiche()
+        self.assertTrue(fiche["photo"])
+        self.assertEqual(fiche["photo_origine"], "accession")
+
+    def test_la_photo_du_produit_prime_sur_celle_de_l_accession(self):
+        self.accession.photo = image_minimale()
+        self.accession.save()
+        self.produit.photo = image_minimale()
+        self.produit.save()
+        self.assertEqual(self.fiche()["photo_origine"], "produit")
+
+    def test_l_url_de_la_photo_est_absolue(self):
+        """Le site public et l'API ne sont pas forcément servis au même endroit."""
+        self.accession.photo = image_minimale()
+        self.accession.save()
+        self.assertTrue(self.fiche()["photo"].startswith("http"))

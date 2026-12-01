@@ -329,12 +329,65 @@ La déclaration est publique mais pas ouverte : elle exige le numéro de command
 sur la commande d'un autre. Elle est limitée en débit, et la capture est
 plafonnée à 5 Mo.
 
+## Thème clair du site public
+
+Un bouton dans l'en-tête bascule entre sombre et clair. Le choix est gardé dans
+le navigateur ; à la première visite, le site suit la préférence du système.
+
+Le clair n'est pas une inversion des couleurs : **l'ambre et la menthe de la
+charte sont illisibles en texte sur fond clair** — `#ffa73c` donne 1,9:1 sur
+blanc, `#5eeaa8` à peine 1,5:1, là où AA exige 4,5. Les deux teintes sont donc
+assombries dans `.site[data-theme="clair"]`, ce qui règle d'un coup le texte et
+les aplats : un bouton ambre foncé porte une encre claire, exactement
+l'inverse du mode sombre. Mesures relevées en navigateur : ambre 5,1:1,
+menthe 5,0:1, mentions discrètes 4,9:1, bordure des contrôles 3,4:1.
+
+## Fichiers : envoi et téléchargement
+
+Tout ce qui envoie ou télécharge un fichier passe par `api.modifierFichier`,
+`api.envoyerFichier` ou `api.telecharger`, jamais par un `fetch` direct. La
+raison tient en une ligne : le jeton d'accès dure cinq minutes, et seul le
+client API sait le renouveler puis rejouer la requête. Un appel direct à
+`fetch` avec l'en-tête `Authorization` fonctionne pendant les cinq premières
+minutes d'une session, puis échoue en 401 — c'est-à-dire presque toujours, en
+usage réel. Les deux seuls `fetch` directs qui restent visent des points
+d'entrée publics, sans jeton.
+
+Voir un 401 dans la console suivi d'un appel à `/auth/token/refresh/` et d'un
+second essai réussi est le comportement normal. Un 401 qui reste seul est un
+défaut. `DUREE_JETON_ACCES_S` permet de raccourcir le jeton pour tester ce
+cycle sans attendre.
+
+Les images d'accession et de produit se posent depuis le back office (bloc
+« Photo » de la fiche accession, fenêtre de modification d'un produit) et
+ressortent dans le catalogue public et la boutique.
+
+**Une variété, une photo.** La boutique affiche la photo du produit ; à défaut,
+celle de son accession. Un sac de 5 kg et un sac de 10 kg sont deux produits
+mais la même plante : la photo du curateur suffit aux deux, et le champ
+`photo_origine` dit laquelle est affichée. Une photo posée sur le produit prime
+toujours, pour les cas où le conditionnement lui-même mérite d'être montré.
+
+**En production, Django ne sert pas `media/`.** La ligne qui l'expose dans
+`config/urls.py` est conditionnée à `DEBUG`. Derrière nginx ou Apache, c'est au
+serveur web de servir `MEDIA_URL` depuis `MEDIA_ROOT` ; sans cette règle, toutes
+les images renverront 404 alors que la base, elle, sera correcte.
+
+Un fichier absent de `media/` — restauration sans les médias, suppression à la
+main — ne casse plus l'affichage : la carte retombe sur son cadre de repli.
+
 ## Ce qui reste à faire
 
 - **Encaissement automatique** : le client déclare, un agent vérifie à la main.
   Le modèle `Paiement` est prêt à recevoir l'API d'un opérateur ou d'un
   agrégateur, qui remplacerait la vérification manuelle par un rapprochement
   automatique de la référence.
+- **Redimensionnement des images à l'envoi** : rien ne limite aujourd'hui le
+  poids d'une photo. Un cliché de téléphone fait 4 à 8 Mo, et une page de
+  boutique en deviendrait inutilisable en 3G.
+- **Sauvegarde du dossier `media/`** : une sauvegarde PostgreSQL ne contient
+  que les chemins des fichiers, pas les fichiers. Restaurer la base sans les
+  images laisserait toutes les photos cassées.
 - **Photos des variétés** : les cadres sont au format 4:3, prêts pour les
   images. Ce sont des photos du FOFIFA qu'il faut — grain, plant au tallage,
   parcelle d'essai — et non des images prises ailleurs, sur un site dont tout

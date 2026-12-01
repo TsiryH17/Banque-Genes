@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { api, jetons } from "../api/client.js";
+import { api } from "../api/client.js";
 
 /* Affiche la photo d'une accession ou d'un produit, et permet de la remplacer.
    Sans photo, on montre un cadre discret plutôt qu'une image cassée. */
@@ -21,15 +21,12 @@ export default function Photo({ src, alt, hauteur = 200, chemin, onChange, modif
     const formulaire = new FormData();
     formulaire.append("photo", fichier);
     try {
-      const reponse = await fetch(`/api${chemin}`, {
-        method: "PATCH",
-        headers: { Authorization: `Bearer ${jetons.acces()}` },
-        body: formulaire,
-      });
-      if (!reponse.ok) throw new Error();
-      onChange?.(await reponse.json());
-    } catch {
-      setErreur("L'envoi a échoué.");
+      // Passe par le client API : lui seul renouvelle le jeton. Un appel
+      // direct à fetch échouait en 401 dès que l'accès de cinq minutes
+      // avait expiré, c'est-à-dire presque toujours.
+      onChange?.(await api.modifierFichier(chemin, formulaire));
+    } catch (probleme) {
+      setErreur(probleme?.message || "L'envoi a échoué.");
     } finally {
       setEnvoi(false);
       if (champ.current) champ.current.value = "";

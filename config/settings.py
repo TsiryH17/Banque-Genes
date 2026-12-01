@@ -1,5 +1,6 @@
 """Configuration du projet « Banque de gènes FOFIFA »."""
 import os
+from datetime import timedelta
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -128,6 +129,10 @@ DOMAINES_COURRIEL_AUTORISES = [
 ]
 
 SIMPLE_JWT = {
+    # Réglable pour les tests : un accès très court permet de vérifier que le
+    # renouvellement fonctionne sans attendre cinq minutes.
+    "ACCESS_TOKEN_LIFETIME": timedelta(
+        seconds=int(env("DUREE_JETON_ACCES_S", "300"))),
     # Sans cela, « dernière connexion » reste vide pour tout le monde :
     # l'authentification par jeton ne touche pas au champ par défaut, et
     # l'écran Comptes afficherait « jamais » pour des gens qui se connectent

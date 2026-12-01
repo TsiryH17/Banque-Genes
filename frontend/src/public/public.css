@@ -27,6 +27,10 @@
   --encre-faible: #8ea096;
   --contraste: #eef3ee;
   --sur-contraste: #0b100e;
+  --contraste-survol: #ffffff;
+  --fond-pied: #070b09;
+  --fond-heros: linear-gradient(152deg, #1a241e 0%, #121a16 62%);
+  --halo-heros: rgba(255, 167, 60, 0.28);
 
   background: var(--fond-site);
   color: var(--encre-texte);
@@ -38,6 +42,42 @@
 
 /* Couleur des liens de texte. Voir en fin de fichier : les liens qui sont des
    composants (bouton, panier, marque, navigation, pied) reprennent la main. */
+/* --- Thème clair ---------------------------------------------------------
+   Sur fond sombre, l'ambre et la menthe sont lisibles en texte ; sur fond
+   clair, ils ne le sont pas : #ffa73c donne 1,9:1 sur blanc, #5eeaa8 à peine
+   1,5:1, là où AA exige 4,5:1. Les deux teintes sont donc assombries ici, ce
+   qui règle le texte ET les aplats d'un coup — un bouton ambre foncé porte
+   une encre claire, exactement l'inverse du mode sombre. */
+.site[data-theme="clair"] {
+  --fond-site: #f6f8f4;
+  --surface: #ffffff;
+  --surface-douce: #eef2ea;
+  --surface-active: #e4ebe2;
+  --bordure: #d6dfd3;
+  --bordure-active: #7d8f80;
+  --relief: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  --encre-texte: #14201a;
+  --encre-douce: #33453a;
+  --encre-faible: #5d7066;
+  --contraste: #14201a;
+  --sur-contraste: #f6f8f4;
+  --contraste-survol: #000000;
+  --fond-pied: #e8ede5;
+  --fond-heros: linear-gradient(152deg, #ffffff 0%, #eaf0e7 62%);
+  --halo-heros: rgba(154, 90, 0, 0.16);
+
+  --ambre: #9a5a00;
+  --ambre-clair: #7d4900;
+  --ambre-encre: #ffffff;
+  --ambre-fond: #fbf0de;
+  --menthe: #0d7a4a;
+  --menthe-encre: #ffffff;
+  --menthe-fond: #e4f4ea;
+  --brique: #a3291a;
+  --brique-bord: #a3291a;
+  color-scheme: light;
+}
+
 .site a { color: var(--menthe); }
 .site a:hover { color: var(--ambre-clair); }
 
@@ -55,15 +95,16 @@
 .site-marque { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--menthe); }
 .site-marque .site-marque-sous { color: var(--encre-faible); }
 .site-logo {
+  /* Le logo est vert foncé sur fond transparent : posé tel quel sur le thème
+     sombre, il disparaît. La plaque claire est donc la même dans les deux
+     thèmes — c'est ce qui rend la marque reconnaissable partout. */
   width: 46px; height: 46px;
   border-radius: 15px 15px 15px 4px;
-  background: var(--ambre);
-  color: var(--ambre-encre);
-  font-family: var(--titre);
-  font-weight: 800;
-  font-size: 24px;
+  background: #f6f8f4;
   display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
 }
+.site-logo img { height: 36px; width: auto; display: block; }
 .site-nav { display: flex; flex-wrap: wrap; gap: 2px; background: var(--surface-douce); border-radius: 999px; padding: 5px; }
 .site-nav a {
   padding: 11px 18px;
@@ -101,7 +142,7 @@
 .site-heros {
   /* Sur fond sombre, un aplat sombre disparaîtrait : le héros se détache par
      un dégradé très court et un filet, pas par un contraste de valeur. */
-  background: linear-gradient(152deg, #1a241e 0%, #121a16 62%);
+  background: var(--fond-heros);
   border: 1px solid var(--bordure);
   color: var(--encre-texte);
   border-radius: 40px 40px 40px 10px;
@@ -112,7 +153,7 @@
 .site-heros-halo {
   position: absolute; top: -60px; right: -60px;
   width: 420px; height: 420px; border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 167, 60, 0.28) 0%, rgba(255, 167, 60, 0) 70%);
+  background: radial-gradient(circle, var(--halo-heros) 0%, transparent 70%);
   pointer-events: none;
 }
 .site-titre { font-family: var(--titre); font-weight: 800; letter-spacing: -0.03em; line-height: 0.95; margin: 0; }
@@ -157,7 +198,7 @@
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   text-decoration: none;
 }
-.site-bouton:hover { background: #ffffff; color: var(--sur-contraste); }
+.site-bouton:hover { background: var(--contraste-survol); color: var(--sur-contraste); }
 .site-bouton.ambre { background: var(--ambre); color: var(--ambre-encre); box-shadow: var(--relief); }
 .site-bouton.ambre:hover { background: var(--ambre-clair); color: var(--ambre-encre); }
 .site-bouton.vide { background: var(--surface-active); border: 1px solid var(--bordure-active); color: var(--encre-texte); }
@@ -199,7 +240,7 @@ textarea.site-champ { height: auto; padding: 12px 14px; min-height: 90px; }
 }
 
 .site-pied {
-  background: #070b09;
+  background: var(--fond-pied);
   border-top: 1px solid var(--bordure);
   color: var(--encre-douce);
   margin-top: 72px;
@@ -212,11 +253,11 @@ textarea.site-champ { height: auto; padding: 12px 14px; min-height: 90px; }
 .site-pied a { text-decoration: none; }
 
 .site-erreur {
-  background: var(--corail-fond); border: 1px solid #5c2a22; color: var(--corail-clair);
+  background: var(--corail-fond); border: 1px solid var(--brique-bord); color: var(--corail-clair);
   border-radius: 14px 14px 14px 4px; padding: 14px 16px; font-size: 14px; margin: 0;
 }
 .site-succes {
-  background: var(--menthe-fond); border: 1px solid #1d5a3c; color: var(--menthe);
+  background: var(--menthe-fond); border: 1px solid var(--menthe); color: var(--menthe);
   border-radius: 14px 14px 14px 4px; padding: 14px 16px; font-size: 14px; margin: 0;
 }
 

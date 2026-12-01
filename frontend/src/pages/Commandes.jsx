@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { api, jetons } from "../api/client.js";
+import { api } from "../api/client.js";
 import { useAuth } from "../api/Authentification.jsx";
 import { useApi } from "../composants/useApi.js";
 import { ariary } from "../public/panier.js";
@@ -305,16 +305,8 @@ function BoutonFacture({ commande }) {
     setOccupe(true);
     setErreur(false);
     try {
-      const reponse = await fetch(`/api/commandes/${commande.id}/facture/`, {
-        headers: { Authorization: `Bearer ${jetons.acces()}` },
-      });
-      if (!reponse.ok) throw new Error();
-      const blob = await reponse.blob();
-      const lien = document.createElement("a");
-      lien.href = URL.createObjectURL(blob);
-      lien.download = `facture_${commande.numero}.pdf`;
-      lien.click();
-      URL.revokeObjectURL(lien.href);
+      await api.telecharger(`/commandes/${commande.id}/facture/`,
+                            `facture_${commande.numero}.pdf`);
     } catch {
       setErreur(true);
     } finally {

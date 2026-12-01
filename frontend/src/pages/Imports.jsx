@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { api, jetons } from "../api/client.js";
+import { api } from "../api/client.js";
 import { useAuth } from "../api/Authentification.jsx";
 import * as Icone from "../composants/Icones.jsx";
 import { useApi } from "../composants/useApi.js";
@@ -92,16 +92,8 @@ function TelechargerGabarit() {
   async function telecharger() {
     setOccupe(true);
     try {
-      const reponse = await fetch("/api/imports/gabarit/", {
-        headers: { Authorization: `Bearer ${jetons.acces()}` },
-      });
-      if (!reponse.ok) throw new Error();
-      const blob = await reponse.blob();
-      const lien = document.createElement("a");
-      lien.href = URL.createObjectURL(blob);
-      lien.download = "Gabarit_Collecte_BanqueGenes_FOFIFA.xlsx";
-      lien.click();
-      URL.revokeObjectURL(lien.href);
+      await api.telecharger("/imports/gabarit/",
+                            "Gabarit_Collecte_BanqueGenes_FOFIFA.xlsx");
     } catch {
       alert("Le gabarit n'a pas pu être téléchargé.");
     } finally {

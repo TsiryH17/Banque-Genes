@@ -53,7 +53,9 @@ export default function Disposition({ compteurs = {}, menuReduit = false }) {
   return (
     <div className="disposition">
       <nav className="rail" aria-label="Menu principal">
-        <div className="rail-logo" aria-hidden="true">F</div>
+        <div className="rail-logo">
+          <img src="/logo-fofifa.png" alt="FOFIFA" />
+        </div>
 
         {(menuReduit ? [] : SECTIONS).map((section, index) => (
           <div className="rail-section" key={section.titre || index}>

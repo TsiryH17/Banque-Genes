@@ -34,7 +34,7 @@ export default function Accueil() {
                   <span style={{ color: "var(--ambre)" }}>{t("accueil.titre3")}</span>
                 </h1>
                 <p style={{ margin: 0, fontSize: 19, lineHeight: 1.5,
-                            color: "var(--texte-attenue)", maxWidth: 520 }}>
+                            color: "var(--encre-douce)", maxWidth: 520 }}>
                   {t("accueil.intro")}
                 </p>
                 <div className="ligne" style={{ gap: 12, flexWrap: "wrap" }}>
@@ -42,8 +42,8 @@ export default function Accueil() {
                     {t("accueil.voir_boutique")}
                   </Link>
                   <Link to="/catalogue" className="site-bouton"
-                    style={{ background: "transparent", border: "1px solid var(--trait-fort)",
-                             color: "var(--texte)" }}>
+                    style={{ background: "transparent", border: "1px solid var(--bordure-active)",
+                             color: "var(--encre-texte)" }}>
                     {t("nav.catalogue")}
                   </Link>
                 </div>
@@ -81,13 +81,13 @@ export default function Accueil() {
                                  fontFamily: "var(--titre)", fontWeight: 800 }}>
                     {t(`domaine.${cle}`)[0]}
                   </span>
-                  <span className="code" style={{ color: "var(--texte-discret)" }}>0{index + 1}</span>
+                  <span className="code" style={{ color: "var(--encre-faible)" }}>0{index + 1}</span>
                 </span>
                 <span className="pile" style={{ gap: 6 }}>
                   <span style={{ fontFamily: "var(--titre)", fontSize: 25, fontWeight: 700 }}>
                     {t(`domaine.${cle}`)}
                   </span>
-                  <span style={{ fontSize: 15, color: "var(--texte-attenue)", lineHeight: 1.45 }}>
+                  <span style={{ fontSize: 15, color: "var(--encre-douce)", lineHeight: 1.45 }}>
                     {t(`domaine.${cle}_aide`)}
                   </span>
                 </span>
@@ -169,11 +169,11 @@ export default function Accueil() {
 
 function Chiffre({ valeur, legende }) {
   return (
-    <div className="pile" style={{ background: "var(--panneau-doux)",
+    <div className="pile" style={{ background: "var(--surface-douce)",
          borderRadius: "18px 18px 18px 5px", padding: 16, gap: 2 }}>
       <span style={{ fontFamily: "var(--titre)", fontSize: 24, fontWeight: 800,
                      color: "var(--ambre)" }}>{valeur}</span>
-      <span style={{ fontSize: 12, color: "var(--texte-faible)" }}>{legende}</span>
+      <span style={{ fontSize: 12, color: "var(--encre-faible)" }}>{legende}</span>
     </div>
   );
 }

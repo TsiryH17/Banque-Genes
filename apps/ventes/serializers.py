@@ -55,14 +55,38 @@ class ProduitBoutiqueSerializer(serializers.ModelSerializer):
     resume = serializers.SerializerMethodField()
     germination = serializers.SerializerMethodField()
     prix_kilo = serializers.SerializerMethodField()
+    # Une variété, une photo. Un sac de 5 kg et un sac de 10 kg sont deux
+    # produits mais la même plante : à défaut de photo propre, celle de
+    # l'accession fait l'affaire, et le curateur n'a pas à la reverser.
+    photo = serializers.SerializerMethodField()
+    photo_origine = serializers.SerializerMethodField()
 
     class Meta:
         model = Produit
         fields = ["id", "nom", "categorie", "categorie_libelle", "domaine", "description",
-                  "conditionnement", "quantite_par_unite", "prix", "photo", "saison",
+                  "conditionnement", "quantite_par_unite", "prix", "photo",
+                  "photo_origine", "saison",
                   "origine", "retrait", "en_stock", "precommande",
                   "vente_au_poids", "prix_kilo", "quantite_min_g", "pas_g",
                   "resume", "germination", "variete"]
+
+    def _url(self, fichier):
+        if not fichier:
+            return None
+        requete = self.context.get("request")
+        return requete.build_absolute_uri(fichier.url) if requete else fichier.url
+
+    def get_photo(self, produit):
+        return self._url(produit.photo) or self._url(
+            produit.accession.photo if produit.accession else None)
+
+    def get_photo_origine(self, produit):
+        """D'où vient l'image affichée : du produit, ou reprise de l'accession."""
+        if produit.photo:
+            return "produit"
+        if produit.accession and produit.accession.photo:
+            return "accession"
+        return None
 
     def get_prix_kilo(self, produit):
         tarif = produit.prix_kilo

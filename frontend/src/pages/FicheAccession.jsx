@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { api, jetons } from "../api/client.js";
+import { api } from "../api/client.js";
 import { useAuth } from "../api/Authentification.jsx";
 import * as Icone from "../composants/Icones.jsx";
 import Photo from "../composants/Photo.jsx";
@@ -97,6 +97,20 @@ export default function FicheAccession() {
             <Champ libelle="Seuil de germination" valeur={`${donnees.seuil_germination} %`} />
             <Champ libelle="Disponible à la distribution" valeur={donnees.disponible_distribution ? "Oui" : "Non"} />
           </Bloc>
+        </section>
+
+        <section className="panneau" style={{ gridColumn: "span 5" }}>
+          <div className="ligne" style={{ justifyContent: "space-between", marginBottom: 14 }}>
+            <h2>Photo</h2>
+          </div>
+          <Photo src={donnees.photo} alt={`Photo de ${donnees.nom_accession || donnees.numero}`}
+            hauteur={210} chemin={`/accessions/${donnees.id}/`}
+            modifiable={peut("modifierAccession")} onChange={recharger} />
+          <p style={{ margin: "10px 0 0", fontSize: 13, color: "var(--texte-faible)",
+                      lineHeight: 1.45 }}>
+            Grain, plant au tallage ou parcelle d'essai. Cette image est reprise
+            par le catalogue public et par la boutique.
+          </p>
         </section>
 
         <section className="panneau" style={{ gridColumn: "span 5" }}>
@@ -338,16 +352,7 @@ function BoutonTelechargement({ chemin, nom, libelle }) {
     setOccupe(true);
     setErreur(false);
     try {
-      const reponse = await fetch(`/api${chemin}`, {
-        headers: { Authorization: `Bearer ${jetons.acces()}` },
-      });
-      if (!reponse.ok) throw new Error();
-      const blob = await reponse.blob();
-      const lien = document.createElement("a");
-      lien.href = URL.createObjectURL(blob);
-      lien.download = nom;
-      lien.click();
-      URL.revokeObjectURL(lien.href);
+      await api.telecharger(chemin, nom);
     } catch {
       setErreur(true);
     } finally {

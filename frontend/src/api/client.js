@@ -94,6 +94,15 @@ async function envoyer(chemin, options, dejaRenouvele = false) {
     jetons.effacer();
   }
 
+  // Réponse binaire (PDF, Excel, CSV) : on rend la réponse telle quelle,
+  // mais seulement après être passé par le renouvellement ci-dessus.
+  if (options.brut) {
+    if (!reponse.ok) {
+      throw new ErreurApi(messageLisible(reponse.status, null), reponse.status);
+    }
+    return reponse;
+  }
+
   if (reponse.status === 204) return null;
 
   const type = reponse.headers.get("content-type") || "";
@@ -122,6 +131,23 @@ export const api = {
                                corpsOriginal: donnees, ...options }),
   envoyerFichier: (chemin, formulaire) =>
     envoyer(`/api${chemin}`, { method: "POST", body: formulaire }),
+  modifierFichier: (chemin, formulaire) =>
+    envoyer(`/api${chemin}`, { method: "PATCH", body: formulaire }),
+
+  /* Télécharge un fichier (facture, gabarit, export) et le remet au
+     navigateur. Passe par `envoyer` pour profiter du renouvellement du jeton :
+     un export lancé après cinq minutes de travail échouait autrement. */
+  async telecharger(chemin, nom) {
+    const reponse = await envoyer(`/api${chemin}`, { method: "GET", brut: true });
+    const blob = await reponse.blob();
+    const lien = document.createElement("a");
+    lien.href = URL.createObjectURL(blob);
+    lien.download = nom;
+    document.body.appendChild(lien);
+    lien.click();
+    lien.remove();
+    URL.revokeObjectURL(lien.href);
+  },
 
   /* Renvoie les saisies mises en attente pendant une coupure. */
   rejouerFileAttente: () => rejouerFile((entree) => envoyer(entree.chemin, {

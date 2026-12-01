@@ -11,10 +11,11 @@
   align-items: center;
   gap: 16px;
 }
+.rail-logo img { height: 38px; width: auto; display: block; }
 .rail-logo {
   width: 48px; height: 48px;
   border-radius: var(--coin-element);
-  background: var(--ambre);
+  background: #f6f8f4;
   color: var(--fond);
   font-family: var(--titre);
   font-weight: 800;

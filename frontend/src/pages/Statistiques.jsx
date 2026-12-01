@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useApi } from "../composants/useApi.js";
 import "./statistiques.css";
-import { jetons } from "../api/client.js";
+import { api } from "../api/client.js";
 
 const COULEURS = {
   VEGETAL: "var(--menthe)", FORESTIER: "var(--ambre)",
@@ -52,17 +52,11 @@ export default function Statistiques() {
 
   const { conservation: c, distribution: d, ventes: v } = donnees;
 
-  /* L'export passe par un lien ouvert avec le jeton : le navigateur ne peut
-     pas porter l'en-tête Authorization sur un simple href. */
+  /* Un simple href ne peut pas porter l'en-tête Authorization : le fichier
+     passe donc par le client API, qui renouvelle le jeton au besoin. */
   async function exporter() {
-    const reponse = await fetch(`/api/statistiques/?csv=1&annee=${donnees.annee}`,
-      { headers: { Authorization: `Bearer ${jetons.acces()}` } });
-    const contenu = await reponse.blob();
-    const lien = document.createElement("a");
-    lien.href = URL.createObjectURL(contenu);
-    lien.download = `statistiques_${donnees.annee}.csv`;
-    lien.click();
-    URL.revokeObjectURL(lien.href);
+    await api.telecharger(`/statistiques/?csv=1&annee=${donnees.annee}`,
+                          `statistiques_${donnees.annee}.csv`);
   }
 
   return (

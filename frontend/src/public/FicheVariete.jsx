@@ -120,7 +120,7 @@ export default function FicheVariete({ produit, onFermer }) {
         )}
 
         <div className="ligne" style={{ justifyContent: "space-between", flexWrap: "wrap",
-             gap: 12, borderTop: "1px solid var(--site-trait)", paddingTop: 16 }}>
+             gap: 12, borderTop: "1px solid var(--bordure)", paddingTop: 16 }}>
           <span className="site-prix">{ariary(produit.prix)}</span>
           <BoutonsPartage produit={produit} />
         </div>
