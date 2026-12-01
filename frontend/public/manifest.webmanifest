@@ -1,0 +1,14 @@
+{
+  "name": "Banque de gènes FOFIFA",
+  "short_name": "Banque de gènes",
+  "description": "Gestion des collections et boutique de la banque de gènes du FOFIFA.",
+  "start_url": "/admin",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#14120e",
+  "theme_color": "#14120e",
+  "lang": "fr",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

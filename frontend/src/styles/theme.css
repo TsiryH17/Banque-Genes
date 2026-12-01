@@ -1,0 +1,288 @@
+/* Charte visuelle de la plateforme — reprise des maquettes validées.
+   Deux signatures : le coin cassé en bas à gauche, et la police machine
+   réservée aux codes (numéros d'accession, codes de lot). */
+
+:root {
+  /* Fonds */
+  --fond: #0e1512;
+  --panneau: #141d18;
+  --panneau-doux: #1b2620;
+  --trait: #27332c;
+  --trait-fort: #38463e;
+  --trait-clair: #44544b;
+
+  /* Textes */
+  --texte: #f2f5f0;
+  --texte-doux: #d5ded7;
+  --texte-attenue: #afbdb4;
+  --texte-faible: #8fa096;
+  --texte-discret: #6e7f74;
+
+  /* Couleurs de sens */
+  --ambre: #ffa73c;          /* action principale, ventes */
+  --ambre-encre: #2a1703;
+  --ambre-fond: #241b0d;
+  --ambre-clair: #ffc173;
+  --menthe: #5eeaa8;         /* positif, conservation */
+  --menthe-encre: #042315;
+  --menthe-fond: #0f2b1e;
+  --corail: #ff6b5e;         /* alerte */
+  --corail-encre: #230a06;
+  --corail-fond: #2a100c;
+  --corail-clair: #ff8c7f;
+  --violet: #8f9bff;         /* imports */
+  --violet-fond: #1a2140;
+  --violet-clair: #a8b2ff;
+
+  /* Formes : trois coins arrondis, le quatrième presque droit */
+  --coin-panneau: 24px 24px 24px 8px;
+  --coin-bloc: 20px 20px 20px 6px;
+  --coin-element: 16px 16px 16px 5px;
+  --coin-bouton: 12px 12px 12px 4px;
+
+  /* Typographies */
+  --titre: "Syne", "Trebuchet MS", sans-serif;
+  --corps: "Hanken Grotesk", Arial, sans-serif;
+  --machine: "Martian Mono", "Courier New", monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: var(--corps);
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--ambre); }
+a:hover { color: var(--ambre-clair); }
+
+h1, h2, h3 { font-family: var(--titre); letter-spacing: -0.02em; margin: 0; }
+h1 { font-size: 40px; font-weight: 800; line-height: 1.05; }
+h2 { font-size: 22px; font-weight: 700; }
+h3 { font-size: 17px; font-weight: 700; }
+
+/* --- Éléments récurrents -------------------------------------------------- */
+
+.code { font-family: var(--machine); font-size: 0.88em; }
+.etiquette {
+  font-family: var(--machine);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--texte-faible);
+  text-transform: uppercase;
+}
+
+.panneau {
+  background: var(--panneau);
+  border: 1px solid var(--trait);
+  border-radius: var(--coin-panneau);
+  padding: 24px;
+}
+
+.bouton {
+  height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--coin-bouton);
+  background: var(--ambre);
+  color: var(--ambre-encre);
+  font: inherit;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+.bouton:hover { background: var(--ambre-clair); color: var(--ambre-encre); }
+.bouton:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.bouton-secondaire {
+  background: transparent;
+  border: 1px solid var(--trait-fort);
+  color: var(--texte);
+  font-weight: 600;
+}
+.bouton-secondaire:hover { background: var(--panneau-doux); color: var(--texte); }
+
+.bouton-alerte { background: var(--corail); color: var(--corail-encre); }
+.bouton-alerte:hover { background: var(--corail-clair); color: var(--corail-encre); }
+
+.champ {
+  height: 46px;
+  width: 100%;
+  border: 1px solid var(--trait-fort);
+  border-radius: var(--coin-bouton);
+  background: var(--panneau-doux);
+  color: var(--texte);
+  font: inherit;
+  font-size: 15px;
+  padding: 0 14px;
+}
+.champ:focus { outline: 2px solid var(--ambre); outline-offset: 1px; }
+.champ::placeholder { color: var(--texte-discret); }
+
+select.champ { cursor: pointer; }
+
+.pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-family: var(--machine);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.pastille::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.pastille-menthe { background: var(--menthe-fond); color: var(--menthe); }
+.pastille-ambre { background: var(--ambre-fond); color: var(--ambre-clair); }
+.pastille-corail { background: var(--corail-fond); color: var(--corail-clair); }
+.pastille-violet { background: var(--violet-fond); color: var(--violet-clair); }
+.pastille-neutre { background: var(--panneau-doux); color: var(--texte-faible); }
+
+/* --- Tableaux ------------------------------------------------------------- */
+
+.tableau { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tableau th {
+  text-align: left;
+  font-family: var(--machine);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--texte-faible);
+  font-weight: 600;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--trait);
+  text-transform: uppercase;
+}
+.tableau td { padding: 14px 12px; border-bottom: 1px solid var(--trait); }
+.tableau tbody tr:hover { background: var(--panneau-doux); }
+.tableau tbody tr:last-child td { border-bottom: 0; }
+
+/* --- Divers --------------------------------------------------------------- */
+
+.grille { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+.pile { display: flex; flex-direction: column; }
+.ligne { display: flex; align-items: center; }
+
+.invisible {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.message-erreur {
+  background: var(--corail-fond);
+  border: 1px solid var(--corail);
+  color: var(--corail-clair);
+  border-radius: var(--coin-element);
+  padding: 14px 16px;
+  font-size: 14px;
+}
+
+.chargement { color: var(--texte-faible); padding: 40px; text-align: center; }
+
+/* --- Formulaires : aides, groupes, cases à cocher ------------------------- */
+.aide {
+  display: block;
+  margin-top: 4px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--texte-faible);
+}
+
+.groupe {
+  border: 1px solid var(--trait);
+  border-radius: var(--coin-element);
+  padding: 12px 14px;
+  margin: 0;
+}
+.groupe legend {
+  padding: 0 6px;
+  font-size: 12.5px;
+  color: var(--texte-faible);
+}
+
+.case {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.case input { accent-color: var(--ambre); }
+
+/* Un mot de passe provisoire sera recopié à la main, souvent dicté. */
+.mot-de-passe-provisoire {
+  margin: 0;
+  padding: 16px;
+  border-radius: var(--coin-element);
+  background: var(--panneau-doux);
+  border: 1px dashed var(--trait-fort);
+  font-family: var(--machine);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: center;
+  color: var(--ambre-clair);
+  user-select: all;
+}
+
+/* Fiche d'une demande d'accès : libellé à gauche, valeur à droite. */
+.fiche-demande {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 16px;
+  margin: 0;
+  font-size: 14px;
+}
+.fiche-demande dt { color: var(--texte-faible); }
+.fiche-demande dd { margin: 0; }
+
+/* --- Vérification des paiements ------------------------------------------ */
+.grille-paiement {
+  display: grid; gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+.bandeau-paiement {
+  padding: 13px 15px; border-radius: 14px 14px 14px 4px;
+  font-size: 14.5px; line-height: 1.45;
+  background: var(--panneau-doux); border: 1px solid var(--trait-fort);
+  color: var(--texte);
+}
+.bandeau-paiement.menthe { background: var(--menthe-fond); border-color: var(--menthe); color: var(--menthe); }
+.bandeau-paiement.ambre { background: var(--ambre-fond); border-color: var(--ambre); color: var(--ambre-clair); }
+
+/* Décision sur un paiement : l'action attendue domine, le refus s'efface.
+   Sans cela, « Annuler la commande » en aplat corail criait plus fort que
+   « Valider », et se cliquait par réflexe. */
+.decision-paiement .bouton-secondaire {
+  background: var(--panneau-doux);
+  border: 1px solid var(--trait-fort);
+  color: var(--texte);
+  height: 46px;
+}
+.decision-paiement .bouton-alerte {
+  background: transparent;
+  border: 1px solid var(--corail);
+  color: var(--corail-clair);
+  height: 42px; font-size: 14px;
+}
+.decision-paiement .bouton-alerte:hover:not(:disabled) {
+  background: var(--corail-fond); color: var(--corail-clair);
+}

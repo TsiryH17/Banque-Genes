@@ -1,0 +1,171 @@
+.disposition { display: flex; flex-wrap: wrap; min-height: 100vh; }
+
+/* --- Colonne de navigation ------------------------------------------------ */
+.rail {
+  flex: 0 0 104px;
+  background: var(--panneau);
+  border-right: 1px solid var(--trait);
+  padding: 18px 8px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.rail-logo {
+  width: 48px; height: 48px;
+  border-radius: var(--coin-element);
+  background: var(--ambre);
+  color: var(--fond);
+  font-family: var(--titre);
+  font-weight: 800;
+  font-size: 24px;
+  display: flex; align-items: center; justify-content: center;
+}
+.rail-section { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; }
+.rail-separateur { width: 56px; height: 1px; background: var(--trait); margin: 10px 0 6px; }
+.rail-titre {
+  font-family: var(--machine);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  color: var(--texte-discret);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.rail-lien {
+  position: relative;
+  width: 88px;
+  padding: 10px 4px;
+  border-radius: var(--coin-element);
+  color: var(--texte-doux);
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+}
+.rail-lien:hover { background: var(--panneau-doux); color: var(--texte); }
+.rail-lien.actif { background: var(--ambre); color: var(--ambre-encre); font-weight: 700; }
+.rail-lien.actif:hover { background: var(--ambre-clair); color: var(--ambre-encre); }
+.rail-compteur {
+  position: absolute;
+  top: 4px; right: 10px;
+  background: var(--corail);
+  color: var(--corail-encre);
+  border-radius: 999px;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* --- Bandeau et contenu --------------------------------------------------- */
+.zone { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; }
+.entete {
+  padding: 18px 32px;
+  border-bottom: 1px solid var(--trait);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.entete-compte { display: flex; align-items: center; gap: 12px; }
+.entete-role { font-size: 12px; color: var(--texte-faible); }
+.avatar {
+  width: 40px; height: 40px;
+  border-radius: var(--coin-bouton);
+  background: var(--menthe);
+  color: var(--menthe-encre);
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.contenu { padding: 26px 32px 56px; }
+
+/* --- Page de connexion ---------------------------------------------------- */
+.connexion {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+}
+.connexion-carte {
+  width: 100%;
+  max-width: 420px;
+  background: var(--panneau);
+  border: 1px solid var(--trait);
+  border-radius: var(--coin-panneau);
+  padding: 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.connexion-logo {
+  width: 56px; height: 56px;
+  border-radius: var(--coin-element);
+  background: var(--ambre);
+  color: var(--fond);
+  font-family: var(--titre);
+  font-weight: 800;
+  font-size: 28px;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* --- Scanner d'étiquettes ------------------------------------------------ */
+.viseur {
+  position: relative;
+  margin-top: 16px;
+  max-width: 460px;
+  border-radius: 24px 24px 24px 8px;
+  overflow: hidden;
+  background: #11110f;
+}
+.viseur video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.viseur-cadre {
+  position: absolute;
+  inset: 14%;
+  border: 2px solid var(--ambre);
+  border-radius: 18px 18px 18px 6px;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, .35);
+  pointer-events: none;
+}
+
+/* --- État du réseau ------------------------------------------------------ */
+.reseau {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 0 32px 18px;
+  padding: 14px 18px;
+  border-radius: 20px 20px 20px 6px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.reseau strong { font-size: 14.5px; }
+.reseau-coupe { background: var(--corail-fond); color: var(--corail-clair); }
+.reseau-attente { background: var(--ambre-fond); color: var(--ambre-clair); }
+.reseau-ok { background: var(--menthe-fond); color: var(--menthe); }
+.reseau-ok button, .reseau-refus button {
+  margin-left: 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.reseau-refus { margin: 6px 0 0; padding-left: 18px; }
+.reseau-refus li { margin-bottom: 3px; }
+
+@media (max-width: 720px) {
+  .reseau { margin: 0 16px 14px; }
+}

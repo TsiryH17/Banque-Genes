@@ -1,0 +1,43 @@
+/* Indicateurs annuels : des chiffres lisibles de loin, des barres sobres. */
+
+.chiffres {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.chiffre-cle {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  background: var(--panneau-doux);
+  border-radius: 18px 18px 18px 6px;
+}
+.chiffre-cle strong {
+  font-family: var(--titre, inherit);
+  font-size: 28px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.chiffre-cle span { font-size: 12.5px; color: var(--texte-faible); }
+
+.barres { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.barre { display: grid; grid-template-columns: 150px 1fr 90px; align-items: center; gap: 12px; }
+.barre-nom { font-size: 13px; color: var(--texte-faible); }
+.barre-piste {
+  height: 10px;
+  border-radius: 6px;
+  background: var(--panneau-doux);
+  overflow: hidden;
+}
+.barre-remplie { display: block; height: 100%; border-radius: 6px; }
+.barre-valeur { font-family: var(--machine); font-size: 13px; text-align: right; }
+
+.liste-simple { margin: 10px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.8; }
+.nombre { font-family: var(--machine); text-align: right; }
+
+@media (max-width: 900px) {
+  .barre { grid-template-columns: 110px 1fr 70px; }
+}

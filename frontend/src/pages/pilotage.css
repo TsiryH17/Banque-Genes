@@ -1,0 +1,68 @@
+.bandeau-accueil {
+  background: var(--ambre);
+  color: var(--ambre-encre);
+  border-radius: 28px 28px 28px 8px;
+  padding: 30px 34px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+.bandeau-accueil h1 { font-size: 44px; }
+
+.carte-alerte {
+  background: var(--corail-fond);
+  border: 1px solid #5c2018;
+  border-radius: 28px 28px 28px 8px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  text-decoration: none;
+  color: #ffd9d4;
+}
+.carte-alerte:hover { border-color: var(--corail); color: #ffd9d4; }
+.carte-alerte-chiffre {
+  font-family: var(--titre);
+  font-size: 68px;
+  font-weight: 800;
+  line-height: 0.9;
+  color: var(--corail);
+}
+
+.vignette {
+  background: var(--panneau);
+  border: 1px solid var(--trait);
+  border-radius: var(--coin-bloc);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.vignette-chiffre { font-family: var(--titre); font-size: 34px; font-weight: 700; line-height: 1.15; }
+
+.barre-domaines { display: flex; gap: 4px; height: 20px; margin-bottom: 18px; }
+.barre-domaines span { border-radius: 6px 6px 6px 2px; }
+
+.liste-domaines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.liste-domaines li { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; }
+.liste-domaines small { color: var(--texte-faible); font-weight: 400; }
+.point { width: 10px; height: 10px; border-radius: 50%; }
+
+/* « Ma semaine » : les points à traiter, cliquables d'un doigt. */
+.point-semaine {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 18px 18px 18px 6px;
+  background: var(--panneau-doux);
+  border: 1px solid var(--trait);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color .15s ease, transform .15s ease;
+}
+.point-semaine:hover { border-color: var(--ambre); transform: translateY(-1px); }
+.point-semaine strong { font-size: 26px; line-height: 1; letter-spacing: -0.02em; }
+.point-semaine span { font-size: 13.5px; color: var(--texte-faible); max-width: 210px; }

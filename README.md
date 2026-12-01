@@ -98,6 +98,7 @@ curl -X POST http://127.0.0.1:8000/api/auth/token/ \
 | GET POST | `/api/imports/` | dépôt d'un gabarit Excel rempli |
 | GET | `/api/imports/gabarit/` | télécharge le gabarit de collecte vierge |
 | GET | `/api/catalogue/` | **public, sans compte** : accessions publiées |
+| GET | `/api/catalogue/{numero}/` | **public** : fiche d'une accession, avec les articles en vente |
 | GET POST | `/api/demandes/` | demandes de germoplasme |
 | POST | `/api/demandes/{id}/accepter/` | valide et sert le matériel (curateur) |
 | POST | `/api/demandes/{id}/refuser/` | refus motivé (curateur) |
@@ -115,6 +116,12 @@ curl -X POST http://127.0.0.1:8000/api/auth/token/ \
 | GET | `/api/boutique/suivi/{numero}/?telephone=…` | **public** : suivi d'une commande |
 | GET | `/api/boutique/suivi/{numero}/?telephone=…&pdf=1` | **public** : facture PDF du client |
 | GET | `/api/boutique/zones-livraison/` | **public** : barème de livraison |
+| GET | `/api/boutique/numeros-paiement/` | **public** : comptes mobile money du FOFIFA |
+| POST | `/api/boutique/declarer-paiement/` | **public** : le client déclare son transfert (référence ou capture) |
+| GET | `/api/paiements/?a_verifier=1` | file des paiements déclarés, à vérifier |
+| POST | `/api/paiements/{id}/valider/` | confirme l'encaissement, passe la commande en « Payée » |
+| POST | `/api/paiements/{id}/refuser/` | refus motivé ; `annuler_commande: false` rend la main au client |
+| GET POST | `/api/numeros-paiement/` | numéros de réception (administrateur) |
 | GET | `/api/journal/` | journal d'audit |
 | GET | `/api/utilisateurs/moi/` | profil de l'utilisateur connecté |
 
@@ -218,6 +225,56 @@ remplacer, mais il part d'une proposition cohérente avec le matériel demandé.
   `EMAIL_HOST` et, pour les SMS, `PASSERELLE_SMS` avec le chemin d'une classe
   exposant `envoyer(numero, texte)`.
 
+## Les comptes
+
+Le tout premier compte se crée en ligne de commande, parce qu'il n'y a encore
+personne pour l'ouvrir :
+
+```
+python manage.py createsuperuser
+```
+
+Donnez-lui ensuite le rôle `ADMIN` (écran Comptes ou administration Django).
+**Tous les autres comptes s'ouvrent depuis l'application**, écran **Comptes**,
+réservé à l'administrateur.
+
+L'administrateur ne choisit pas le mot de passe de ses collègues : l'écran
+affiche un mot de passe provisoire, montré une seule fois, que la personne
+remplace à sa première connexion. Tant qu'il n'est pas remplacé, l'application
+n'ouvre que l'écran de changement.
+
+### Les agents peuvent demander un accès eux-mêmes
+
+Sur l'écran de connexion, « Je travaille au FOFIFA et je n'ai pas encore
+d'accès ». L'agent remplit son nom, sa fonction, son courriel, et **choisit
+son mot de passe**.
+
+Ce formulaire n'ouvre rien. Il dépose une demande : le compte existe, fermé,
+sans rôle décidé, et la connexion est refusée. Les administrateurs reçoivent
+un courriel ; la demande apparaît en haut de l'écran Comptes.
+
+L'administrateur l'examine, **choisit le rôle et le périmètre** — jamais repris
+de la demande — puis ouvre l'accès ou refuse avec un motif. Une validation
+n'a donc rien à transmettre : l'agent se connecte avec le mot de passe qu'il
+avait choisi.
+
+Un refus efface la demande, puisqu'elle n'a jamais servi ; le motif reste au
+journal.
+
+Deux garde-fous dans `.env` : `LIMITE_DEMANDES_ACCES` (20 par heure et par
+adresse IP par défaut — un bureau entier partage souvent une seule adresse) et
+`DOMAINES_COURRIEL_AUTORISES`, à renseigner dès que le FOFIFA a son domaine.
+
+Un compte ne se supprime pas, il se ferme : son nom doit rester lisible dans le
+journal et sur les gestes qu'il a enregistrés. Le dernier administrateur actif
+ne peut ni se dégrader ni se désactiver.
+
+**Le site public ne demande aucun compte** : un client commande avec son nom et
+son téléphone, et suit sa commande avec le numéro reçu. C'est voulu — un
+compte de plus serait un obstacle de plus entre un agriculteur et ses semences.
+
+---
+
 ## Les alertes du lundi
 
 `python manage.py envoyer_alertes` envoie à chaque curateur, dans son
@@ -234,11 +291,58 @@ l'application, panneau « Ma semaine » du Pilotage.
 
 ---
 
+## La boutique : décider, puis payer
+
+Trois choses distinguent cette boutique d'un catalogue ordinaire.
+
+**Le catalogue scientifique mène à la commande.** Chaque ligne du catalogue
+ouvre la fiche de l'accession : passeport, agronomie, conduite de culture, et
+les articles publiés qui en sont issus. Le bouton « Commander » mène à la page
+de la variété. Ce que la page promet, l'API le tient : ni lieu de collecte, ni
+coordonnées GPS, ni lot, ni quantités, fiche détaillée comprise — un test le
+vérifie champ par champ. Une accession diffusée mais non vendue affiche la
+voie du transfert sous accord (SMTA ou APA) plutôt qu'un bouton mort.
+
+**Les données qui font décider sont sur la carte**, pas dans une fiche qu'il
+faut penser à ouvrir : cycle, altitude d'adaptation, et surtout le taux de
+germination du dernier test de viabilité du lot vendu. Ce taux vient du module
+de conservation ; aucun vendeur du marché informel ne peut l'afficher.
+
+**La quantité se saisit de trois façons** : par la surface à semer (le site
+calcule avec `Accession.dose_par_hectare`), par le nombre de conditionnements,
+ou au poids exact quand `Produit.vente_au_poids` est coché. Une ligne au poids
+porte des grammes et un prix au kilo ; elle prélève sur le lot le poids réel,
+et non un nombre d'unités. Le prix du vrac se saisit à part (`prix_par_kg`),
+car peser et ensacher coûte : à défaut, le prix du conditionnement est ramené
+au kilo.
+
+**Le paiement passe par une déclaration vérifiée.** Le client règle sur un des
+numéros de la table `NumeroPaiement` — modifiable par l'administrateur, car un
+numéro change plus souvent qu'une version du logiciel — puis déclare son
+transfert avec la référence ou une capture d'écran. Rien n'avance tant qu'un
+agent n'a pas vérifié : ni le statut de la commande, ni le stock. L'agent
+valide, demande une correction, ou annule ; les trois décisions sont inscrites
+au journal d'audit avec son nom et le motif.
+
+La déclaration est publique mais pas ouverte : elle exige le numéro de commande
+**et** le téléphone qui l'a passée, sans quoi n'importe qui pourrait déclarer
+sur la commande d'un autre. Elle est limitée en débit, et la capture est
+plafonnée à 5 Mo.
+
 ## Ce qui reste à faire
 
-- **Paiement mobile money réel** : la commande enregistre un paiement « en
-  attente » et c'est le responsable commercial qui le confirme. Le modèle
-  `Paiement` est prêt à recevoir l'API d'un opérateur ou d'un agrégateur.
+- **Encaissement automatique** : le client déclare, un agent vérifie à la main.
+  Le modèle `Paiement` est prêt à recevoir l'API d'un opérateur ou d'un
+  agrégateur, qui remplacerait la vérification manuelle par un rapprochement
+  automatique de la référence.
+- **Photos des variétés** : les cadres sont au format 4:3, prêts pour les
+  images. Ce sont des photos du FOFIFA qu'il faut — grain, plant au tallage,
+  parcelle d'essai — et non des images prises ailleurs, sur un site dont tout
+  l'argument est la traçabilité.
+- **Classement par rendement** : `Accession.rendement` est un texte libre
+  (« 3 à 4 t/ha »), donc ni filtrable ni triable. Un champ numérique permettrait
+  le critère « le meilleur rendement », aujourd'hui absent du guide faute de
+  données exploitables.
 - **Relecture du malgache** : les traductions du site public sont une première
   version, à faire relire par un locuteur natif avant mise en ligne.
 - Export comptable des ventes

@@ -1,0 +1,57 @@
+.choix-type { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 640px; }
+
+.carte-choix {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 18px;
+  border: 1px solid var(--trait-fort);
+  border-radius: var(--coin-element);
+  cursor: pointer;
+}
+.carte-choix:hover { background: var(--panneau-doux); }
+.carte-choix.actif { border: 2px solid var(--ambre); background: var(--ambre-fond); }
+
+.zone-depot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 36px 24px;
+  border: 2px dashed var(--trait-clair);
+  border-radius: var(--coin-bloc);
+  background: var(--panneau-doux);
+  text-align: center;
+}
+.zone-depot.survol { border-color: var(--ambre); background: var(--ambre-fond); }
+
+.rapport {
+  background: var(--panneau);
+  border: 1px solid var(--menthe);
+  border-radius: var(--coin-panneau);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.rapport.avec-rejets { border-color: var(--corail); }
+
+.rapport-chiffres {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--trait);
+  border-bottom: 1px solid var(--trait);
+}
+
+.note-perimetre {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: var(--coin-element);
+  background: var(--violet-fond);
+  color: var(--violet-clair);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.note-perimetre.alerte { background: var(--ambre-fond); color: var(--ambre-clair); }

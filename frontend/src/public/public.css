@@ -1,0 +1,443 @@
+/* Site public, en sombre : même palette que le back office, mais la
+   hiérarchie d'un magasin plutôt que celle d'un cockpit.
+
+   Trois profondeurs, et pas une de plus : la page, la surface posée dessus
+   (cartes, blocs, champs), et un remplissage discret pour ce qui n'est ni
+   l'un ni l'autre. Au-delà, on ne distingue plus rien.
+
+   `--contraste` est la couleur qui attire l'œil sur un fond sombre : elle est
+   claire. Ce qui se pose dessus prend `--sur-contraste`. Les deux changent de
+   valeur si le site repasse en clair un jour ; les règles, elles, ne changent
+   pas. */
+
+.site {
+  --fond-site: #0b100e;
+  --surface: #16201b;
+  --surface-douce: #1d2a23;
+  --bordure: #2a3730;
+  /* Bordure et fond des éléments sur lesquels on clique ou on tape : 3,3:1
+     sur la surface des cartes, là où --bordure plafonne à 1,5:1. */
+  --bordure-active: #5d7467;
+  --surface-active: #2b3a33;
+  --relief: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  --brique: #ff8a7a;
+  --brique-bord: #a85a4c;
+  --encre-texte: #eef3ee;
+  --encre-douce: #c3d0c7;
+  --encre-faible: #8ea096;
+  --contraste: #eef3ee;
+  --sur-contraste: #0b100e;
+
+  background: var(--fond-site);
+  color: var(--encre-texte);
+  font-family: var(--corps);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Couleur des liens de texte. Voir en fin de fichier : les liens qui sont des
+   composants (bouton, panier, marque, navigation, pied) reprennent la main. */
+.site a { color: var(--menthe); }
+.site a:hover { color: var(--ambre-clair); }
+
+/* --- Bandeau -------------------------------------------------------------- */
+.site-entete { padding: 18px 32px; }
+.site-entete-interieur {
+  max-width: 1300px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.site-marque { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--menthe); }
+.site-marque .site-marque-sous { color: var(--encre-faible); }
+.site-logo {
+  width: 46px; height: 46px;
+  border-radius: 15px 15px 15px 4px;
+  background: var(--ambre);
+  color: var(--ambre-encre);
+  font-family: var(--titre);
+  font-weight: 800;
+  font-size: 24px;
+  display: flex; align-items: center; justify-content: center;
+}
+.site-nav { display: flex; flex-wrap: wrap; gap: 2px; background: var(--surface-douce); border-radius: 999px; padding: 5px; }
+.site-nav a {
+  padding: 11px 18px;
+  border-radius: 999px;
+  color: var(--encre-texte);
+  text-decoration: none;
+  font-size: 15px;
+}
+.site-nav a:hover { background: var(--bordure); color: var(--encre-texte); }
+.site-nav a.actif { background: var(--contraste); color: var(--sur-contraste); font-weight: 600; }
+
+.site-panier {
+  height: 46px; padding: 0 18px;
+  border-radius: 14px 14px 14px 4px;
+  background: var(--ambre);
+  color: var(--ambre-encre);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 15px;
+  display: flex; align-items: center; gap: 9px;
+}
+.site-panier:hover { background: var(--ambre-clair); color: var(--ambre-encre); }
+.site-panier-compteur {
+  background: var(--ambre-encre); color: var(--ambre);
+  border-radius: 999px; min-width: 22px; height: 22px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+}
+
+/* --- Corps ---------------------------------------------------------------- */
+.site-corps { flex: 1; }
+.site-section { padding: 0 32px; }
+.site-largeur { max-width: 1300px; margin: 0 auto; }
+
+.site-heros {
+  /* Sur fond sombre, un aplat sombre disparaîtrait : le héros se détache par
+     un dégradé très court et un filet, pas par un contraste de valeur. */
+  background: linear-gradient(152deg, #1a241e 0%, #121a16 62%);
+  border: 1px solid var(--bordure);
+  color: var(--encre-texte);
+  border-radius: 40px 40px 40px 10px;
+  padding: 64px 56px;
+  position: relative;
+  overflow: hidden;
+}
+.site-heros-halo {
+  position: absolute; top: -60px; right: -60px;
+  width: 420px; height: 420px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 167, 60, 0.28) 0%, rgba(255, 167, 60, 0) 70%);
+  pointer-events: none;
+}
+.site-titre { font-family: var(--titre); font-weight: 800; letter-spacing: -0.03em; line-height: 0.95; margin: 0; }
+
+.site-carte {
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: 26px 26px 26px 7px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-decoration: none;
+  color: var(--encre-texte);
+}
+.site-image {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 18px 18px 18px 5px;
+  overflow: hidden;
+  background: var(--surface-douce);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--encre-faible); font-size: 13px;
+}
+.site-marqueur {
+  position: absolute; top: 12px; left: 12px;
+  border-radius: 999px; padding: 5px 11px;
+  font-family: var(--machine); font-size: 10px; font-weight: 600;
+}
+.site-marqueur.stock { background: var(--menthe); color: var(--menthe-encre); }
+.site-marqueur.precommande { background: var(--ambre); color: var(--ambre-encre); }
+.site-marqueur.rupture { background: var(--surface-douce); color: var(--encre-faible); }
+
+.site-prix { font-family: var(--titre); font-size: 25px; font-weight: 800; }
+
+.site-bouton {
+  height: 48px; padding: 0 22px;
+  border: 0; border-radius: 14px 14px 14px 4px;
+  background: var(--contraste); color: var(--sur-contraste);
+  font: inherit; font-weight: 700; font-size: 15px;
+  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  text-decoration: none;
+}
+.site-bouton:hover { background: #ffffff; color: var(--sur-contraste); }
+.site-bouton.ambre { background: var(--ambre); color: var(--ambre-encre); box-shadow: var(--relief); }
+.site-bouton.ambre:hover { background: var(--ambre-clair); color: var(--ambre-encre); }
+.site-bouton.vide { background: var(--surface-active); border: 1px solid var(--bordure-active); color: var(--encre-texte); }
+.site-bouton.vide:hover { background: var(--surface-douce); color: var(--encre-texte); }
+.site-bouton:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.site-ajout {
+  width: 48px; height: 48px;
+  border: 0; border-radius: 14px 14px 14px 4px;
+  background: var(--ambre); color: var(--ambre-encre);
+  font-size: 24px; font-weight: 700; line-height: 1;
+  cursor: pointer;
+}
+.site-ajout:hover:not(:disabled) { background: var(--ambre-clair); }
+.site-ajout:disabled { background: var(--surface-douce); color: var(--encre-faible); cursor: not-allowed; }
+
+.site-champ {
+  height: 50px; width: 100%;
+  border: 1px solid var(--bordure-active);
+  border-radius: 14px 14px 14px 4px;
+  background: var(--surface-active);
+  color: var(--encre-texte);
+  font: inherit; font-size: 15px;
+  padding: 0 14px;
+}
+.site-champ::placeholder { color: var(--encre-faible); }
+.site-champ:focus { outline: 2px solid var(--ambre); outline-offset: 1px; border-color: transparent; }
+/* Les listes déroulantes héritent du fond du système : sans cette ligne,
+   certaines s'affichent en blanc au milieu d'une page sombre. */
+select.site-champ option { background: var(--surface); color: var(--encre-texte); }
+textarea.site-champ { height: auto; padding: 12px 14px; min-height: 90px; }
+
+.site-etiquette { font-family: var(--machine); font-size: 10px; letter-spacing: 0.08em; color: var(--encre-faible); text-transform: uppercase; }
+.site-bloc {
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: 26px 26px 26px 7px;
+  padding: 26px;
+}
+
+.site-pied {
+  background: #070b09;
+  border-top: 1px solid var(--bordure);
+  color: var(--encre-douce);
+  margin-top: 72px;
+}
+.site-pied-interieur {
+  max-width: 1300px; margin: 0 auto; padding: 52px 32px;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px;
+  font-size: 14px;
+}
+.site-pied a { text-decoration: none; }
+
+.site-erreur {
+  background: var(--corail-fond); border: 1px solid #5c2a22; color: var(--corail-clair);
+  border-radius: 14px 14px 14px 4px; padding: 14px 16px; font-size: 14px; margin: 0;
+}
+.site-succes {
+  background: var(--menthe-fond); border: 1px solid #1d5a3c; color: var(--menthe);
+  border-radius: 14px 14px 14px 4px; padding: 14px 16px; font-size: 14px; margin: 0;
+}
+
+@media (max-width: 900px) {
+  .site-pied-interieur { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .site-heros { padding: 40px 28px; }
+}
+
+/* --- Fiche variété et partage -------------------------------------------- */
+.site-lien-fiche {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--encre-faible);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+.site-lien-fiche:hover { color: var(--encre); text-decoration: underline; }
+
+.site-voile {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(4, 7, 6, .72);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 5vh 16px;
+  overflow-y: auto;
+}
+
+.site-fiche {
+  position: relative;
+  width: min(620px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 28px;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: 28px 28px 28px 8px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
+}
+
+.site-fermer {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-douce);
+  color: var(--encre-texte);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.site-fermer:hover { background: var(--ambre); color: var(--ambre-encre); }
+
+.site-fiche-photo {
+  width: 100%;
+  max-height: 260px;
+  object-fit: cover;
+  border-radius: 20px 20px 20px 6px;
+}
+
+.site-fiche-rubriques { display: flex; flex-direction: column; gap: 14px; }
+
+.site-partage {
+  display: inline-block;
+  padding: 8px 14px;
+  border: 1px solid var(--bordure);
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.site-partage:hover { background: var(--surface-douce); }
+.site-partage.whatsapp { border-color: #1f8f4a; color: #5ce08f; }
+.site-partage.whatsapp:hover { background: #102a1b; }
+
+@media (max-width: 640px) {
+  .site-fiche { padding: 22px 18px; }
+}
+
+
+/* --- Les liens qui sont des composants ------------------------------------
+   `.site a` pèse autant qu'une classe suivie d'un élément : une règle de
+   classe seule, comme `.site-panier`, perd contre elle, et « Panier »
+   s'écrivait en menthe sur fond ambre. Ces sélecteurs sont donc préfixés par
+   `a` pour peser le même poids, et placés en fin de fichier pour l'emporter
+   à égalité. Rien à retenir : tout lien qui a sa propre couleur se déclare
+   ici. */
+a.site-marque { color: var(--menthe); }
+a.site-carte { color: var(--encre-texte); }
+a.site-panier, a.site-panier:hover { color: var(--ambre-encre); }
+
+a.site-bouton { color: var(--sur-contraste); }
+a.site-bouton:hover { color: var(--sur-contraste); }
+a.site-bouton.ambre, a.site-bouton.ambre:hover { color: var(--ambre-encre); }
+a.site-bouton.vide, a.site-bouton.vide:hover { color: var(--encre-texte); }
+
+.site-nav a { color: var(--encre-texte); }
+.site-nav a:hover { color: var(--encre-texte); }
+.site-nav a.actif { color: var(--sur-contraste); }
+
+.site-pied a { color: var(--encre-douce); }
+.site-pied a:hover { color: var(--ambre); }
+
+
+/* --- Grilles -------------------------------------------------------------
+   Les grilles vivaient en style inline, avec un nombre de colonnes figé :
+   aucune media query ne pouvait les corriger, et la boutique affichait
+   quatre colonnes sur un téléphone de 360 px. Elles sont ici, en classes. */
+.site-grille { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 620px) {
+  .site-grille-2, .site-grille-3, .site-grille-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 900px) {
+  .site-grille-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .site-grille-4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1150px) {
+  .site-grille-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* --- Pastilles de décision ----------------------------------------------- */
+.site-pastilles { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.site-pastille {
+  background: var(--surface-douce);
+  border: 1px solid var(--bordure);
+  color: var(--encre-douce);
+  font-size: 12.5px; font-weight: 600;
+  padding: 5px 10px; border-radius: 8px;
+}
+.site-germination {
+  display: flex; align-items: center; gap: 7px;
+  margin: 0; font-size: 13.5px; color: var(--menthe);
+}
+
+/* --- Pas-à-pas de quantité ----------------------------------------------- */
+.site-pas {
+  display: inline-flex; align-items: center; gap: 2px;
+  background: var(--surface-active);
+  border: 1px solid var(--bordure-active);
+  border-radius: 12px; padding: 3px;
+}
+.site-pas button {
+  width: 40px; height: 40px;
+  border: 0; background: transparent; color: var(--encre-texte);
+  font: inherit; font-size: 20px; font-weight: 700;
+  border-radius: 9px; cursor: pointer;
+}
+.site-pas button:hover:not(:disabled) { background: var(--bordure); }
+.site-pas button:disabled { color: var(--encre-faible); cursor: not-allowed; }
+.site-pas input {
+  width: 56px; height: 40px; text-align: center;
+  background: transparent; border: 0; color: var(--encre-texte);
+  font: inherit; font-size: 16px; font-weight: 700;
+}
+.site-pas .site-pas-unite { padding-right: 10px; font-size: 13px; color: var(--encre-faible); }
+
+/* --- Action destructrice : visible quand on la cherche, pas avant -------- */
+.site-bouton.danger {
+  background: transparent; border: 1px solid var(--brique-bord);
+  color: var(--brique); height: 44px; font-size: 14px; box-shadow: none;
+}
+.site-bouton.danger:hover { background: rgba(168, 90, 76, 0.18); color: var(--brique); }
+
+/* --- Cadre photo prêt pour les vraies images ----------------------------- */
+.site-image img { width: 100%; height: 100%; object-fit: cover; }
+.site-image-vide {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  color: var(--encre-faible); font-size: 13px; text-align: center; padding: 14px;
+}
+
+/* --- Onglets d'un sélecteur (surface / sacs / poids) --------------------- */
+.site-onglets {
+  display: flex; gap: 3px; padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--bordure-active);
+  border-radius: 999px;
+}
+.site-onglets button {
+  flex: 1 1 0; border: 0; background: transparent; color: var(--encre-texte);
+  font: inherit; font-size: 13.5px; font-weight: 700;
+  padding: 10px 12px; border-radius: 999px; cursor: pointer;
+}
+.site-onglets button[aria-pressed="true"] {
+  background: var(--menthe); color: var(--menthe-encre); box-shadow: var(--relief);
+}
+
+/* Le héros : deux colonnes au large, empilées sur un téléphone. */
+.site-heros-grille {
+  display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start;
+}
+.site-heros-grille > :first-child { flex: 999 1 460px; min-width: 0; }
+.site-heros-grille > :last-child { flex: 1 1 340px; min-width: 0; }
+
+/* Dans une carte, le visuel et le titre sont des liens : soulignés, ils
+   donnaient l'air d'un texte cliqué par erreur. Le survol suffit à dire
+   que c'est cliquable. */
+.site-carte a { text-decoration: none; }
+.site-carte h3 a:hover { color: var(--ambre-clair); }
+.site-image { text-decoration: none; }
+
+/* Une ligne de catalogue mène à sa fiche. Le curseur et le survol le disent ;
+   le numéro reste un lien, seul focalisable au clavier dans une ligne. */
+.catalogue-ligne { cursor: pointer; }
+.catalogue-ligne:hover { background: var(--surface-douce); }
+.catalogue-ligne .code a { color: var(--encre-texte); text-decoration: none; }
+.catalogue-ligne:hover .code a { color: var(--ambre-clair); }
