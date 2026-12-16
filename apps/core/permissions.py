@@ -13,6 +13,7 @@ class DroitsParRole(BasePermission):
         roles_lecture  : rôles pouvant consulter
         roles_ecriture : rôles pouvant créer et modifier
         roles_validation : rôles pouvant valider (actions sensibles)
+        actions_consultation : actions en POST qui n'écrivent rien
     """
     message = "Votre rôle ne permet pas cette action."
 
@@ -33,6 +34,14 @@ class DroitsParRole(BasePermission):
         action = getattr(view, "action", None)
         if action in getattr(view, "actions_validation", ()):
             return utilisateur.role in roles_validation
+        # Certaines actions sont en POST parce qu'elles prennent un corps de
+        # requête, non parce qu'elles modifient quelque chose : une simulation
+        # de plan, par exemple. Les soumettre aux droits d'écriture
+        # interdisait de calculer à qui n'a pas le droit d'enregistrer — soit
+        # exactement le commercial qui reçoit une commande et veut savoir si
+        # elle est tenable.
+        if action in getattr(view, "actions_consultation", ()):
+            return utilisateur.role in roles_lecture
         return utilisateur.role in roles_ecriture
 
 

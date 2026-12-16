@@ -31,7 +31,7 @@ GABARIT = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Diagrammes UML — Banque de gènes FOFIFA</title>
+<title>Diagrammes UML — Semences FOFIFA</title>
 <style>
   :root {{ --encre:#14120e; --panneau:#1b2620; --trait:#2a3730;
           --texte:#eef3ee; --faible:#8ea096; --ambre:#ffa73c; }}
@@ -75,7 +75,7 @@ GABARIT = """<!DOCTYPE html>
 </head>
 <body>
 <header>
-  <h1>Diagrammes UML — Banque de gènes FOFIFA</h1>
+  <h1>Diagrammes UML — Semences FOFIFA</h1>
   <p class="sous">Relevés sur le code de l'application. Chaque famille est
   découpée en trois vues par paquet : au-delà d'une vingtaine d'éléments, un
   seul canevas impose des croisements. Une même classe ou un même acteur peut

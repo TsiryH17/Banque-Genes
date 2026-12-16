@@ -1,4 +1,4 @@
-# Diagrammes UML — banque de gènes FOFIFA
+# Diagrammes UML — semences FOFIFA
 
 Deux familles de diagrammes, trois vues chacune, toutes relevées sur le code de
 l'application. **Quand un modèle Django ou un parcours change, mettez le modèle

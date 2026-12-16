@@ -3,6 +3,9 @@ import { Link } from "react-router-dom";
 import { api } from "../api/client.js";
 import { useAuth } from "../api/Authentification.jsx";
 import { useApi } from "../composants/useApi.js";
+import * as Icone from "../composants/Icones.jsx";
+import { useApercu } from "../composants/Page.jsx";
+import { decrireRegeneration } from "../composants/apercus.jsx";
 
 const STATUTS = [
   ["PLANIFIEE", "Planifiée", "pastille-ambre"],
@@ -20,6 +23,8 @@ export default function Regenerations() {
   const { peut } = useAuth();
   const [statut, setStatut] = useState("");
   const { donnees, chargement, erreur, recharger } = useApi("/regenerations/", { statut });
+  const apercu = useApercu({ decrire: (c) => decrireRegeneration(c, STATUTS),
+                             libelle: "Voir la campagne de régénération" });
   const { donnees: bloques } = useApi("/lots/", { bloques: 1, ordering: "dernier_taux" });
   const [nouvelle, setNouvelle] = useState(null);
 
@@ -31,7 +36,7 @@ export default function Regenerations() {
   return (
     <div className="pile" style={{ gap: 20 }}>
       <div className="pile" style={{ gap: 4 }}>
-        <h1 style={{ fontSize: 36 }}>Régénération</h1>
+        <h1>Régénération</h1>
         <span className="etiquette">
           {donnees ? `${donnees.count} campagne(s)` : "…"}
           {aPlanifier.length > 0 && ` · ${aPlanifier.length} lot(s) à planifier`}
@@ -69,7 +74,7 @@ export default function Regenerations() {
                 {peut("saisirStock") && (
                   <button type="button" className="bouton" style={{ height: 40 }}
                     onClick={() => setNouvelle(lot)}>
-                    Planifier
+                    <Icone.Planifier size={18} /> Planifier
                   </button>
                 )}
               </div>
@@ -102,10 +107,10 @@ export default function Regenerations() {
               </tr>
             </thead>
             <tbody>
-              {donnees.results.map((campagne) => {
+              {donnees.results.map((campagne, i, liste) => {
                 const etat = STATUTS.find(([code]) => code === campagne.statut);
                 return (
-                  <tr key={campagne.id}>
+                  <tr key={campagne.id} {...apercu.ligne(campagne, i, liste)}>
                     <td>
                       <span className="code" style={{ fontWeight: 600 }}>{campagne.accession_numero}</span>
                     </td>
@@ -138,6 +143,7 @@ export default function Regenerations() {
               )}
             </tbody>
           </table>
+          {apercu.panneau}
         </div>
       )}
 
@@ -205,7 +211,7 @@ function FormulaireCampagne({ lot, onFermer, onEnregistre }) {
   return (
     <div role="dialog" aria-modal="true" aria-label="Planifier une régénération"
       style={{ position: "fixed", inset: 0, background: "rgba(5,10,8,0.72)", display: "flex",
-               alignItems: "center", justifyContent: "center", padding: 24, zIndex: 20 }}>
+               alignItems: "center", justifyContent: "center", padding: 24, zIndex: 1900 }}>
       <form className="panneau pile" style={{ gap: 16, width: "100%", maxWidth: 480 }}
         onSubmit={enregistrer}>
         <div className="pile" style={{ gap: 4 }}>

@@ -5,6 +5,8 @@ import { useAuth } from "../api/Authentification.jsx";
 import * as Icone from "../composants/Icones.jsx";
 import { useApi } from "../composants/useApi.js";
 import "./imports.css";
+import { useApercu } from "../composants/Page.jsx";
+import { decrireImport, decrireRejet } from "../composants/apercus.jsx";
 
 const TYPES = [
   ["ACCESSIONS", "Accessions", "Une ligne par accession conservée."],
@@ -14,13 +16,15 @@ const TYPES = [
 export default function Imports() {
   const { peut } = useAuth();
   const { donnees, chargement, erreur, recharger } = useApi("/imports/");
+  const apercu = useApercu({ decrire: decrireImport, libelle: "Voir l'import" });
   const [rapport, setRapport] = useState(null);
 
   return (
     <div className="pile" style={{ gap: 20 }}>
+      {apercu.panneau}
       <div className="ligne" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 14 }}>
         <div className="pile" style={{ gap: 4 }}>
-          <h1 style={{ fontSize: 36 }}>Import Excel</h1>
+          <h1>Import Excel</h1>
           <span className="etiquette">Reprise des fichiers tenus par les départements</span>
         </div>
         <TelechargerGabarit />
@@ -52,8 +56,8 @@ export default function Imports() {
                 </tr>
               </thead>
               <tbody>
-                {donnees.results.map((ligne) => (
-                  <tr key={ligne.id}>
+                {donnees.results.map((ligne, i, liste) => (
+                  <tr key={ligne.id} {...apercu.ligne(ligne, i, liste)}>
                     <td style={{ maxWidth: 220, overflow: "hidden", textOverflow: "ellipsis" }}>
                       {ligne.nom_original}
                     </td>
@@ -214,7 +218,7 @@ function Depot({ onRapport }) {
       <div className="ligne" style={{ gap: 10, flexWrap: "wrap" }}>
         <button type="button" className="bouton bouton-secondaire" disabled={!fichier || envoi}
           onClick={() => envoyer(true)}>
-          Vérifier sans enregistrer
+          <Icone.Verifier size={18} /> Vérifier sans enregistrer
         </button>
         <button type="button" className="bouton" disabled={!fichier || envoi}
           onClick={() => envoyer(false)}>
@@ -229,11 +233,13 @@ function Depot({ onRapport }) {
 }
 
 function Rapport({ rapport, onFermer }) {
+  const apercuRejet = useApercu({ decrire: decrireRejet, libelle: "Voir la ligne rejetée" });
   const simulation = rapport.statut === "SIMULATION";
   const detail = rapport.rapport || {};
 
   return (
     <section className={`rapport${rapport.lignes_rejetees ? " avec-rejets" : ""}`}>
+      {apercuRejet.panneau}
       <div className="ligne" style={{ justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
         <div className="pile" style={{ gap: 4 }}>
           <span className="etiquette" style={{ color: simulation ? "var(--violet-clair)" : "var(--menthe)" }}>
@@ -241,7 +247,7 @@ function Rapport({ rapport, onFermer }) {
           </span>
           <h2>{rapport.nom_original}</h2>
         </div>
-        <button type="button" className="bouton bouton-secondaire" onClick={onFermer}>Fermer</button>
+        <button type="button" className="bouton bouton-secondaire" onClick={onFermer}><Icone.Fermer size={18} /> Fermer</button>
       </div>
 
       <div className="rapport-chiffres">
@@ -279,8 +285,8 @@ function Rapport({ rapport, onFermer }) {
                 <tr><th style={{ width: 90 }}>Ligne</th><th>À corriger</th><th>Contenu lu</th></tr>
               </thead>
               <tbody>
-                {rapport.rejets.map((rejet) => (
-                  <tr key={rejet.id}>
+                {rapport.rejets.map((rejet, i, liste) => (
+                  <tr key={rejet.id} {...apercuRejet.ligne(rejet, i, liste)}>
                     <td className="code" style={{ fontWeight: 600 }}>{rejet.numero_ligne}</td>
                     <td>
                       <ul style={{ margin: 0, paddingLeft: 18, color: "var(--corail-clair)" }}>

@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet } from "react-router-dom";
 import * as Icone from "../composants/Icones.jsx";
+import { BarreDomaines, FournisseurDomaine, useDomaine } from "./domaine.jsx";
 import { useLangue } from "./langue.jsx";
 import { usePanier } from "./panier.js";
 import { BoutonTheme, FournisseurTheme, useTheme } from "./theme.jsx";
@@ -8,7 +9,9 @@ import "./public.css";
 export default function DispositionPublique() {
   return (
     <FournisseurTheme>
-      <Pages />
+      <FournisseurDomaine>
+        <Pages />
+      </FournisseurDomaine>
     </FournisseurTheme>
   );
 }
@@ -17,6 +20,7 @@ function Pages() {
   const { nombre } = usePanier();
   const { langue, changer, t } = useLangue();
   const { theme } = useTheme();
+  const { actif, tous } = useDomaine();
 
   return (
     <div className="site" data-theme={theme}>
@@ -29,7 +33,10 @@ function Pages() {
             <span className="pile" style={{ lineHeight: 1.15 }}>
               <span style={{ fontFamily: "var(--titre)", fontWeight: 800, fontSize: 21,
                              letterSpacing: "-0.01em" }}>FOFIFA</span>
-              <span className="site-etiquette">{t("marque.sous_titre")}</span>
+              <span className="site-etiquette">
+                {tous ? t("marque.sous_titre")
+                      : t("domaine.rayon", { nom: t(`domaine.${actif.cle}`) })}
+              </span>
             </span>
           </Link>
 
@@ -76,6 +83,8 @@ function Pages() {
           </div>
         </div>
       </header>
+
+      <BarreDomaines />
 
       <main className="site-corps">
         <Outlet />

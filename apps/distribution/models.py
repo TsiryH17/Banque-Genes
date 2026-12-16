@@ -1,4 +1,4 @@
-"""Demandes de matériel génétique adressées à la banque de gènes.
+"""Demandes de matériel génétique adressées au service des semences.
 
 Trois régimes cohabitent (section 8 du cahier des charges) : le Traité
 international et son accord type (SMTA), l'accès et partage des avantages

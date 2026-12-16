@@ -65,7 +65,14 @@ export function FournisseurAuth({ children }) {
           sortirMateriel: ["CURATEUR"],
           importer: ["CURATEUR", "TECHNICIEN"],
           gererVentes: ["COMMERCIAL"],
+          // Publier une récolte de rente : geste commercial, que le curateur
+          // du magasin fait aussi, puisque c'est lui qui constate l'entrée.
+          publierProduit: ["COMMERCIAL", "CURATEUR"],
           voirJournal: ["DIRECTION", "CURATEUR"],
+          // Espace semences : le technicien saisit le terrain et les
+          // incidents, le curateur seul valide un plan de campagne.
+          gererSemences: ["CURATEUR", "TECHNICIEN"],
+          validerPlan: ["CURATEUR"],
         };
         return (droits[action] || []).includes(role);
       },

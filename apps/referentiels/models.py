@@ -4,10 +4,33 @@ from django.db import models
 from apps.core.models import Domaine, ModeleHorodate
 
 
+class Filiere(models.TextChoices):
+    """Comment une espèce arrive jusqu'au client.
+
+    Deux chemins qui n'ont presque rien en commun. Le riz, le maïs, le haricot
+    se multiplient : on part de quelques kilos gardés au froid et on monte en
+    deux récoltes jusqu'aux tonnes commandées. Le cacao, la vanille, le café,
+    le girofle ne passent pas par là : ce sont des cultures pérennes, la
+    récolte arrive telle quelle au magasin, et ce qui compte est de vendre ce
+    qui est en stock avant qu'il ne se déprécie.
+
+    D'où deux écrans et deux raisonnements, et non un écran de multiplication
+    où l'on aurait expliqué que, pour la vanille, il faut laisser les cases
+    vides.
+    """
+    SEMENCE = "SEMENCE", "Semence multipliée"
+    RENTE = "RENTE", "Culture de rente"
+
+
 class Taxon(ModeleHorodate):
     """Identité biologique, du genre au sous-taxon. Codes MCPD entre parenthèses."""
     domaine = models.CharField("domaine", max_length=20, choices=Domaine.choices,
                                default=Domaine.VEGETAL)
+    filiere = models.CharField(
+        "filière", max_length=15, choices=Filiere.choices, default=Filiere.SEMENCE,
+        db_index=True,
+        help_text="Semence multipliée : pré-base, base, certifiée. Culture de "
+                  "rente : vendue directement sur le stock disponible.")
     genre = models.CharField("genre (GENUS)", max_length=100)
     espece = models.CharField("espèce (SPECIES)", max_length=100, blank=True)
     sous_taxon = models.CharField("sous-taxon (SUBTAXA)", max_length=100, blank=True)
@@ -60,6 +83,11 @@ class TypeConservation(models.TextChoices):
     IN_VITRO = "IN_VITRO", "In vitro"
     CRYO = "CRYO", "Cryoconservation"
     VIVANT = "VIVANT", "Animaux vivants (troupeau, bassin)"
+    # Le stock marchand des cultures de rente — fèves, gousses, clous — se
+    # garde au sec et à l'ombre, pas au froid. Faute de ce choix, un magasin
+    # se déclarait « chambre froide », et les écrans de conservation
+    # réclamaient des relevés de température qui n'ont pas lieu d'être.
+    MAGASIN = "MAGASIN", "Magasin sec (stock marchand)"
     AUTRE = "AUTRE", "Autre"
 
 
@@ -149,3 +177,129 @@ class Descripteur(ModeleHorodate):
 
     def __str__(self):
         return f"{self.libelle} ({self.code})"
+
+
+class NiveauAdministratif(models.TextChoices):
+    """Les quatre échelons du découpage malgache, du plus large au plus fin."""
+    REGION = "REGION", "Région"
+    DISTRICT = "DISTRICT", "District"
+    COMMUNE = "COMMUNE", "Commune"
+    FOKONTANY = "FOKONTANY", "Fokontany"
+
+
+class Zone(ModeleHorodate):
+    """Découpage administratif, issu du BD100 du FTM.
+
+    Jusqu'ici, la région et la commune d'une parcelle étaient du texte libre :
+    « Vakinankaratra », « vakinankaratra », « Vakinankaratra  » faisaient trois
+    valeurs différentes, et aucune carte ne pouvait s'y appuyer. Le BD100 —
+    la base de données au 1/100 000 de la Foiben-Taosarintanin'i Madagasikara —
+    fournit les limites officielles ; c'est la même source que FOFIPATRIM, ce
+    qui permet aux deux applications de parler du même terrain.
+
+    Un seul modèle pour les quatre échelons, avec un parent : une hiérarchie
+    s'écrit ainsi en une table, et un cinquième échelon ne demanderait pas un
+    cinquième modèle.
+
+    Les contours sont gardés en deux versions. L'original sert aux calculs
+    d'appartenance — « cette parcelle est-elle dans la commune déclarée ? » —
+    et doit rester fidèle au relevé. La version simplifiée sert à l'affichage :
+    envoyer au navigateur les milliers de points d'un contour au 1/100 000
+    pour le dessiner sur deux centimètres d'écran serait du gaspillage.
+    """
+
+    code = models.CharField("code", max_length=30, unique=True)
+    nom = models.CharField("nom", max_length=150, db_index=True)
+    niveau = models.CharField("niveau", max_length=15,
+                              choices=NiveauAdministratif.choices, db_index=True)
+    parent = models.ForeignKey("self", null=True, blank=True, on_delete=models.CASCADE,
+                               related_name="enfants", verbose_name="rattachée à")
+    contour = models.JSONField(
+        "contour", default=list, blank=True,
+        help_text="Anneaux de points [latitude, longitude], tels qu'importés.")
+    contour_simplifie = models.JSONField(
+        "contour simplifié", default=list, blank=True,
+        help_text="Même contour allégé, pour l'affichage cartographique.")
+    latitude = models.DecimalField("latitude du centre", max_digits=9, decimal_places=5,
+                                   null=True, blank=True)
+    longitude = models.DecimalField("longitude du centre", max_digits=9,
+                                    decimal_places=5, null=True, blank=True)
+    source = models.CharField("source", max_length=60, default="BD100",
+                              help_text="Jeu de données d'origine et sa version.")
+    actif = models.BooleanField("actif", default=True)
+
+    class Meta:
+        verbose_name = "zone administrative"
+        verbose_name_plural = "zones administratives"
+        ordering = ["niveau", "nom"]
+        indexes = [models.Index(fields=["niveau", "parent"]),
+                   models.Index(fields=["nom"])]
+
+    def __str__(self):
+        return f"{self.nom} ({self.get_niveau_display()})"
+
+    @property
+    def chemin(self):
+        """Fil complet, du fokontany à la région : « Ambohibary · Betafo · … »."""
+        morceaux, zone, garde = [], self, 0
+        while zone is not None and garde < 6:
+            morceaux.append(zone.nom)
+            zone = zone.parent
+            garde += 1
+        return " · ".join(morceaux)
+
+    def ancetre(self, niveau):
+        """Zone de ce niveau dans la lignée, ou None."""
+        zone, garde = self, 0
+        while zone is not None and garde < 6:
+            if zone.niveau == niveau:
+                return zone
+            zone = zone.parent
+            garde += 1
+        return None
+
+    @classmethod
+    def contenant(cls, latitude, longitude, niveau=None):
+        """La zone la plus fine dont le contour renferme ce point, ou None.
+
+        La recherche descend la hiérarchie au lieu de balayer tous les
+        niveaux : la commune se cherche parmi 1 578 contours, puis le
+        fokontany parmi la dizaine que cette commune contient — au lieu
+        de 17 455. Sur un découpage complet, c'est la différence entre
+        une réponse immédiate et plusieurs secondes.
+
+        `niveau` arrête la descente à l'échelon voulu.
+        """
+        from apps.referentiels import bd100
+
+        if latitude is None or longitude is None:
+            return None
+        latitude, longitude = float(latitude), float(longitude)
+
+        trouvee, parent = None, None
+        for echelon in (NiveauAdministratif.REGION, NiveauAdministratif.DISTRICT,
+                        NiveauAdministratif.COMMUNE, NiveauAdministratif.FOKONTANY):
+            candidates = cls.objects.filter(niveau=echelon, actif=True)
+            candidates = (candidates.filter(parent=parent) if parent
+                          else candidates.filter(parent__isnull=True)
+                          if echelon == NiveauAdministratif.REGION
+                          else candidates)
+            suivante = None
+            for zone in candidates:
+                if bd100.dans_anneaux(zone.contour, latitude, longitude):
+                    suivante = zone
+                    break
+            if suivante is None:
+                # Un échelon peut manquer sans que les suivants manquent :
+                # on s'arrête là plutôt que de repartir de zéro, et on rend
+                # le plus fin niveau atteint.
+                break
+            trouvee, parent = suivante, suivante
+            if niveau and echelon == niveau:
+                break
+        return trouvee
+
+    @property
+    def localisee(self):
+        return bool(self.contour) or (self.latitude is not None
+                                      and self.longitude is not None)

@@ -2,6 +2,8 @@ import { useState } from "react";
 import { api } from "../api/client.js";
 import { useAuth } from "../api/Authentification.jsx";
 import { useApi } from "../composants/useApi.js";
+import * as Icone from "../composants/Icones.jsx";
+import { ligneOuvrante } from "../composants/Page.jsx";
 
 const STATUTS = [
   ["", "Tous les états"],
@@ -29,7 +31,7 @@ export default function Demandes() {
   return (
     <div className="pile" style={{ gap: 20 }}>
       <div className="pile" style={{ gap: 4 }}>
-        <h1 style={{ fontSize: 36 }}>Demandes de germoplasme</h1>
+        <h1>Demandes de germoplasme</h1>
         <span className="etiquette">
           {donnees ? `${donnees.count} demande(s)` : "…"} · la validation appartient au curateur
         </span>
@@ -62,7 +64,8 @@ export default function Demandes() {
             </thead>
             <tbody>
               {donnees.results.map((demande) => (
-                <tr key={demande.id}>
+                <tr key={demande.id}
+                    {...ligneOuvrante(() => setOuverte(demande.id), `Ouvrir la demande ${demande.reference}`)}>
                   <td className="code" style={{ fontWeight: 600 }}>{demande.reference}</td>
                   <td>{demande.nom_demandeur}</td>
                   <td style={{ color: "var(--texte-attenue)" }}>{demande.institution || "—"}</td>
@@ -84,7 +87,7 @@ export default function Demandes() {
                   <td>
                     <button type="button" className="bouton bouton-secondaire"
                       style={{ height: 36 }} onClick={() => setOuverte(demande.id)}>
-                      Ouvrir
+                      Ouvrir <Icone.Ouvrir size={16} />
                     </button>
                   </td>
                 </tr>
@@ -133,7 +136,7 @@ function FicheDemande({ id, peutValider, onFermer, onChange }) {
   return (
     <div role="dialog" aria-modal="true" aria-label="Demande de germoplasme"
       style={{ position: "fixed", inset: 0, background: "rgba(5,10,8,0.72)", display: "flex",
-               alignItems: "center", justifyContent: "center", padding: 24, zIndex: 20,
+               alignItems: "center", justifyContent: "center", padding: 24, zIndex: 1900,
                overflowY: "auto" }}>
       <div className="panneau pile" style={{ gap: 18, width: "100%", maxWidth: 720, margin: "auto" }}>
         {chargement || !donnees ? (
@@ -222,11 +225,11 @@ function FicheDemande({ id, peutValider, onFermer, onChange }) {
                 <div className="ligne" style={{ gap: 10, flexWrap: "wrap" }}>
                   <button type="button" className="bouton" disabled={envoi}
                     onClick={() => agir("accepter", { motif })}>
-                    Accepter et servir
+                    <Icone.Valider size={18} /> Accepter et servir
                   </button>
                   <button type="button" className="bouton bouton-alerte" disabled={envoi}
                     onClick={() => agir("refuser", { motif })}>
-                    Refuser
+                    <Icone.Refuser size={18} /> Refuser
                   </button>
                 </div>
               </div>
@@ -241,14 +244,14 @@ function FicheDemande({ id, peutValider, onFermer, onChange }) {
                   onChange={(e) => setBordereau(e.target.value)} />
                 <button type="button" className="bouton" disabled={envoi}
                   onClick={() => agir("expedier", { bordereau })}>
-                  Marquer comme expédiée
+                  <Icone.Expedier size={18} /> Marquer comme expédiée
                 </button>
               </div>
             )}
 
             <button type="button" className="bouton bouton-secondaire"
               style={{ alignSelf: "flex-end" }} onClick={onFermer}>
-              Fermer
+              <Icone.Fermer size={18} /> Fermer
             </button>
           </>
         )}

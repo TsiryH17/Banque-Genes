@@ -20,7 +20,7 @@ GABARIT = """<!doctype html>
 <title>{titre}</title>
 <meta name="description" content="{description}">
 <meta property="og:type" content="product">
-<meta property="og:site_name" content="Banque de gènes FOFIFA">
+<meta property="og:site_name" content="Semences FOFIFA">
 <meta property="og:title" content="{titre}">
 <meta property="og:description" content="{description}">
 <meta property="og:url" content="{url}">

@@ -1,132 +1,117 @@
-/* Icônes dessinées au trait, à la même épaisseur partout. */
-const base = {
-  width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
-  strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true,
-};
+/* Icônes du back office, tirées de Phosphor.
 
-export const Pilotage = (p) => (
-  <svg {...base} {...p}>
-    <rect x="3" y="3" width="8" height="10" rx="2" />
-    <rect x="13" y="3" width="8" height="6" rx="2" />
-    <rect x="13" y="11" width="8" height="10" rx="2" />
-    <rect x="3" y="15" width="8" height="6" rx="2" />
-  </svg>
-);
+   Les premières étaient dessinées à la main, une par une. Elles se
+   ressemblaient trop : « Multiplication » et « Barèmes » portaient le même
+   petit histogramme, « Commandes » et « Paiements » la même feuille. Une
+   icône qui n'aide pas à distinguer deux entrées ne sert qu'à occuper la
+   place.
 
-export const Accession = (p) => (
-  <svg {...base} {...p}>
-    <path d="M12 21c-5-3-8-7-8-12a8 8 0 0 1 16 0c0 5-3 9-8 12z" />
-    <path d="M12 7v9" />
-  </svg>
-);
+   Phosphor offre une famille cohérente — même trait, mêmes proportions — et
+   assez de sujets agricoles pour que chaque entrée ait la sienne : un plant
+   pour une accession, des grains pour les semences, une carte pour les
+   parcelles, un nuage d'orage pour les incidents.
 
-export const Stock = (p) => (
-  <svg {...base} {...p}>
-    <rect x="3" y="4" width="18" height="16" rx="2" />
-    <path d="M3 10h18M9 4v16" />
-  </svg>
-);
+   Les noms restent ceux de l'ancien module : les écrans qui écrivaient
+   <Icone.Stock /> continuent de le faire, et reçoivent la nouvelle image.
+   Les anciennes icônes recevaient width/height ; Phosphor attend size. La
+   petite fabrique ci-dessous fait le pont. */
 
-export const Viabilite = (p) => (
-  <svg {...base} {...p}>
-    <path d="M3 12h4l3-8 4 16 3-8h4" />
-  </svg>
-);
+import {
+  ArrowLeft, ArrowRight, ArrowSquareOut, ArrowsClockwise, Basket, Books,
+  CalendarBlank, CaretDown, CaretLeft, CaretRight, ChartBar, Check,
+  CheckCircle, ClockCounterClockwise, Clock, CloudLightning, Coins,
+  CreditCard, Crosshair, DotsThreeVertical, DownloadSimple, Eye, FileXls,
+  FlagBanner, FloppyDisk, Footprints, FunnelSimple, Globe, Grains,
+  HandCoins, Heartbeat, Image, Info, Key, List, ListChecks, MagnifyingGlass,
+  MapPin, MapTrifold, NotePencil, Package, PaperPlaneTilt, PencilSimple,
+  Plant, Plus, Polygon, Prohibit, QrCode, Receipt, Scales, Shovel, SignOut,
+  SquaresFour, Stop, Storefront, Trash, TreeStructure, Truck, UserCheck,
+  UsersThree, Warehouse, Warning, X,
+} from "@phosphor-icons/react";
 
-export const Regeneration = (p) => (
-  <svg {...base} {...p}>
-    <path d="M21 12a9 9 0 1 1-3-6.7L21 8" />
-    <path d="M21 3v5h-5" />
-  </svg>
-);
+function fabriquer(Dessin, poidsParDefaut = "regular") {
+  function Icone({ width, height, size, weight, ...reste }) {
+    return (
+      <Dessin size={size ?? width ?? height ?? 20}
+              weight={weight ?? poidsParDefaut}
+              aria-hidden="true" focusable="false" {...reste} />
+    );
+  }
+  Icone.displayName = `Icone(${Dessin.displayName || "Phosphor"})`;
+  return Icone;
+}
 
-export const Demande = (p) => (
-  <svg {...base} {...p}>
-    <path d="M22 12h-6l-2 3h-4l-2-3H2" />
-    <path d="M5 5h14l3 7v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z" />
-  </svg>
-);
+/* Navigation : en deux tons, pour qu'elles se lisent comme des repères et
+   non comme des boutons. */
+const nav = (Dessin) => fabriquer(Dessin, "duotone");
 
-export const Import = (p) => (
-  <svg {...base} {...p}>
-    <path d="M12 3v12M7 8l5-5 5 5" />
-    <path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" />
-  </svg>
-);
+export const Pilotage = nav(SquaresFour);
+export const Accession = nav(Plant);
+export const Stock = nav(Warehouse);
+export const Viabilite = nav(Heartbeat);
+export const Regeneration = nav(ArrowsClockwise);
+export const Demande = nav(PaperPlaneTilt);
+export const Import = nav(FileXls);
+export const Produit = nav(Package);
+export const Commande = nav(Receipt);
+export const Paiement = nav(CreditCard);
+export const Journal = nav(ClockCounterClockwise);
+export const Scanner = nav(QrCode);
+export const Statistiques = nav(ChartBar);
+export const Referentiel = nav(Books);
+export const Comptes = nav(UsersThree);
+export const Semence = nav(Grains);
+export const Parcelle = nav(MapTrifold);
+export const Multiplication = nav(TreeStructure);
+export const Bareme = nav(Scales);
+export const Tracabilite = nav(Footprints);
+export const Incident = nav(CloudLightning);
+export const Ressources = nav(Storefront);
+export const Rente = nav(HandCoins);
 
-export const Produit = (p) => (
-  <svg {...base} {...p}>
-    <path d="M20 12l-8 8-9-9V3h8z" />
-    <circle cx="7.5" cy="7.5" r="1.5" />
-  </svg>
-);
+/* Gestes : au trait plein, comme le texte du bouton qu'elles précèdent. */
+const geste = (Dessin) => fabriquer(Dessin, "bold");
 
-export const Commande = (p) => (
-  <svg {...base} {...p}>
-    <circle cx="9" cy="20" r="1.5" />
-    <circle cx="18" cy="20" r="1.5" />
-    <path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.5L21 8H6" />
-  </svg>
-);
-
-export const Journal = (p) => (
-  <svg {...base} {...p}>
-    <path d="M6 3h11a2 2 0 0 1 2 2v16l-4-2-4 2-4-2V5a2 2 0 0 1 2-2z" />
-    <path d="M9 8h7M9 12h7" />
-  </svg>
-);
-
-export const Loupe = (p) => (
-  <svg {...base} {...p}>
-    <circle cx="11" cy="11" r="7" />
-    <path d="M20 20l-4-4" />
-  </svg>
-);
-
-export const Alerte = (p) => (
-  <svg {...base} {...p}>
-    <path d="M12 9v4M12 17h.01" />
-    <path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
-  </svg>
-);
-
-export const Sortie = (p) => (
-  <svg {...base} {...p}>
-    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
-    <path d="M10 17l5-5-5-5M15 12H3" />
-  </svg>
-);
-
-export const Deconnexion = (p) => (
-  <svg {...base} {...p}>
-    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-    <path d="M16 17l5-5-5-5M21 12H9" />
-  </svg>
-);
-
-export const Retour = (p) => (
-  <svg {...base} {...p}>
-    <path d="M19 12H5M12 19l-7-7 7-7" />
-  </svg>
-);
-
-export const Scanner = (p) => (
-  <svg {...base} {...p}>
-    <path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3" />
-    <path d="M7 12h10" />
-  </svg>
-);
-
-export const Statistiques = (p) => (
-  <svg {...base} {...p}>
-    <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
-  </svg>
-);
-
-export const Comptes = (p) => (
-  <svg {...base} {...p}>
-    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-    <circle cx="9" cy="7" r="4" />
-    <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
-  </svg>
-);
+export const Ajouter = geste(Plus);
+export const Modifier = geste(PencilSimple);
+export const Supprimer = geste(Trash);
+export const Enregistrer = geste(FloppyDisk);
+export const Valider = geste(Check);
+export const Refuser = geste(Prohibit);
+export const Fermer = geste(X);
+export const Loupe = geste(MagnifyingGlass);
+export const Filtre = geste(FunnelSimple);
+export const Telecharger = geste(DownloadSimple);
+export const Ouvrir = geste(ArrowRight);
+export const Retour = geste(ArrowLeft);
+export const Precedent = geste(CaretLeft);
+export const Suivant = geste(CaretRight);
+export const Deplier = geste(CaretDown);
+export const Points = geste(DotsThreeVertical);
+export const Menu = geste(List);
+export const Voir = geste(Eye);
+export const Cle = geste(Key);
+export const Site = geste(Globe);
+export const Lien = geste(ArrowSquareOut);
+export const Deconnexion = geste(SignOut);
+export const Alerte = geste(Warning);
+export const Aide = geste(Info);
+export const Signaler = geste(FlagBanner);
+export const Semer = geste(Shovel);
+export const Recolter = geste(Basket);
+export const Expedier = geste(Truck);
+export const Encaisser = geste(Coins);
+export const Preparer = geste(Package);
+export const Terminer = geste(CheckCircle);
+export const PrendreEnCharge = geste(UserCheck);
+export const Observer = geste(NotePencil);
+export const Verifier = geste(ListChecks);
+export const Calendrier = geste(CalendarBlank);
+export const Position = geste(MapPin);
+export const Viser = geste(Crosshair);
+export const Arreter = geste(Stop);
+export const Attendre = geste(Clock);
+export const Photo = geste(Image);
+export const Sortie = geste(ArrowSquareOut);
+export const Planifier = geste(TreeStructure);
+export const Tracer = geste(Polygon);

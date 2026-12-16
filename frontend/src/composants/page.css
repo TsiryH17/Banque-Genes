@@ -1,0 +1,257 @@
+/* Briques communes du back office : en-tête, onglets, puces, menu « ⋯ »,
+   tiroir, état vide.
+
+   Les feuilles de style d'une application React finissent dans un même
+   fichier : une classe nommée ici s'appliquerait aussi au site public si
+   celui-ci l'employait. Les noms ont donc été vérifiés contre le site — d'où
+   « etat-vide » et non « vide », que la boutique utilise déjà. */
+
+/* --- En-tête de page ------------------------------------------------------ */
+.page-entete { display: flex; flex-direction: column; gap: 10px; margin-bottom: 4px; }
+.page-retour {
+  display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+  font-size: 13.5px; font-weight: 600; color: var(--texte-faible); text-decoration: none;
+}
+.page-retour:hover { color: var(--texte); }
+.page-entete-ligne {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap;
+}
+.page-entete-texte { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.page-titre-ligne { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.page-description {
+  margin: 0; max-width: 68ch; font-size: 15px; line-height: 1.5; color: var(--texte-faible);
+}
+.page-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* --- Onglets -------------------------------------------------------------- */
+.onglets {
+  display: flex; gap: 2px; border-bottom: 1px solid var(--trait);
+  overflow-x: auto; scrollbar-width: none;
+}
+.onglets::-webkit-scrollbar { display: none; }
+.onglet {
+  position: relative; display: inline-flex; align-items: center; gap: 8px;
+  padding: 11px 14px 12px; border: 0; background: transparent;
+  color: var(--texte-faible); font: inherit; font-size: 14.5px; font-weight: 600;
+  cursor: pointer; white-space: nowrap;
+}
+.onglet:hover { color: var(--texte); }
+.onglet.actif { color: var(--texte); }
+.onglet.actif::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px;
+  height: 2px; border-radius: 2px; background: var(--ambre);
+}
+.onglet-compte {
+  min-width: 20px; padding: 1px 7px; border-radius: 999px;
+  background: var(--panneau-doux); color: var(--texte-faible);
+  font-size: 12px; font-weight: 700; text-align: center;
+}
+.onglet-compte.signale { background: var(--corail-fond); color: var(--corail-clair); }
+
+/* --- Puces de filtre ------------------------------------------------------ */
+.puces { display: flex; flex-wrap: wrap; gap: 6px; }
+.puce {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 32px; padding: 0 13px; border-radius: 999px;
+  border: 1px solid var(--trait-fort); background: transparent;
+  color: var(--texte-attenue); font: inherit; font-size: 13.5px; font-weight: 600;
+  cursor: pointer;
+}
+.puce:hover { color: var(--texte); border-color: var(--trait-clair); }
+.puce.active { background: var(--texte); border-color: var(--texte); color: var(--fond); }
+.puce-compte { font-size: 12px; opacity: 0.7; }
+
+/* --- Bouton carré à icône seule ------------------------------------------- */
+.bouton-icone {
+  width: 38px; height: 38px; flex: none;
+  display: inline-grid; place-items: center;
+  border: 1px solid var(--trait-fort); border-radius: 10px;
+  background: transparent; color: var(--texte-attenue); cursor: pointer;
+}
+.bouton-icone:hover { background: var(--panneau-doux); color: var(--texte); }
+
+/* --- Menu « ⋯ » ------------------------------------------------------------ */
+.menu-actions { position: relative; display: inline-flex; }
+.menu-actions-liste {
+  z-index: 2100; width: 260px; padding: 6px;
+  background: var(--panneau); border: 1px solid var(--trait-fort); border-radius: 14px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+  display: flex; flex-direction: column;
+}
+.menu-actions-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border: 0; border-radius: 9px; background: transparent;
+  color: var(--texte-doux); font: inherit; font-size: 14px; font-weight: 500;
+  text-align: left; text-decoration: none; cursor: pointer;
+}
+.menu-actions-item:hover { background: var(--panneau-doux); color: var(--texte); }
+.menu-actions-item svg { color: var(--texte-faible); flex: none; }
+.menu-actions-item.danger, .menu-actions-item.danger svg { color: var(--corail-clair); }
+
+/* --- Tiroir ---------------------------------------------------------------- */
+.tiroir-fond {
+  position: fixed; inset: 0; z-index: 2000;
+  background: rgba(4, 8, 6, 0.62); backdrop-filter: blur(2px);
+  display: flex; justify-content: flex-end;
+  animation: tiroir-fond 0.16s ease-out;
+}
+.tiroir {
+  width: 100%; height: 100%; overflow-y: auto;
+  background: var(--panneau); border-left: 1px solid var(--trait-fort);
+  display: flex; flex-direction: column;
+  animation: tiroir-entree 0.2s ease-out;
+}
+.tiroir-tete {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+  padding: 22px 24px 18px; background: var(--panneau);
+  border-bottom: 1px solid var(--trait);
+}
+.tiroir-tete h2 { font-size: 20px; }
+.tiroir-description { margin: 0; font-size: 14px; line-height: 1.5; color: var(--texte-faible); }
+.tiroir-corps { padding: 22px 24px 32px; display: flex; flex-direction: column; gap: 18px; }
+@keyframes tiroir-entree { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes tiroir-fond { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .tiroir, .tiroir-fond { animation: none; }
+}
+
+/* --- Champ de formulaire libellé ------------------------------------------ */
+.champ-libelle { display: flex; flex-direction: column; gap: 6px; }
+.champ-libelle > span:first-child { font-size: 13.5px; font-weight: 600; color: var(--texte-doux); }
+
+/* --- État vide ------------------------------------------------------------- */
+.etat-vide {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+  padding: 36px 20px; border: 1px dashed var(--trait-fort); border-radius: 16px;
+  color: var(--texte-faible);
+}
+.etat-vide strong { color: var(--texte); font-size: 16px; }
+.etat-vide p { margin: 0; max-width: 52ch; line-height: 1.5; font-size: 14px; }
+
+/* ---------------------------------------------------------------------------
+   Tableaux de bord : une carte par sujet, quatre repères chiffrés.
+   --------------------------------------------------------------------------- */
+.sujets { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); }
+@media (max-width: 560px) { .sujets { grid-template-columns: 1fr; } }
+
+.sujet {
+  display: flex; flex-direction: column; gap: 14px;
+  padding: 18px 18px 16px; border-radius: 16px;
+  background: var(--panneau); border: 1px solid var(--trait);
+  border-top: 3px solid var(--trait-fort);
+}
+.sujet-critique { border-top-color: var(--corail); }
+.sujet-haute { border-top-color: var(--ambre); }
+.sujet-vigilance { border-top-color: var(--trait-clair); }
+
+.sujet-tete { display: flex; align-items: flex-start; gap: 12px; }
+.sujet-icone {
+  width: 38px; height: 38px; flex: none; border-radius: 10px;
+  display: grid; place-items: center; background: var(--panneau-doux); color: var(--texte-attenue);
+}
+.sujet-titre { font-size: 16px; line-height: 1.3; }
+.sujet-type { font-size: 13px; color: var(--texte-faible); }
+.sujet-niveau {
+  flex: none; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  background: var(--panneau-doux); color: var(--texte-faible);
+}
+.sujet-niveau.critique { background: var(--corail-fond); color: var(--corail-clair); }
+.sujet-niveau.haute { background: var(--ambre-fond); color: var(--ambre-clair); }
+
+.sujet-points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.sujet-points li {
+  position: relative; padding-left: 16px; display: flex; flex-direction: column; gap: 2px;
+}
+.sujet-points li::before {
+  content: ""; position: absolute; left: 0; top: 8px; width: 7px; height: 7px;
+  border-radius: 50%; background: var(--trait-clair);
+}
+.sujet-points li.critique::before { background: var(--corail); }
+.sujet-points li.haute::before { background: var(--ambre); }
+.sujet-point-titre { font-size: 14.5px; color: var(--texte); line-height: 1.4; }
+.sujet-point-detail { font-size: 13px; color: var(--texte-faible); }
+.sujet-reste { color: var(--texte-faible); font-size: 13.5px; }
+.sujet-reste::before { display: none; }
+.sujet-action { align-self: flex-start; margin-top: auto; }
+
+.reperes-cles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.repere-cle {
+  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto;
+  column-gap: 12px; row-gap: 2px; align-items: center;
+  padding: 16px; border-radius: 14px; text-decoration: none;
+  background: var(--panneau); border: 1px solid var(--trait); color: var(--texte);
+}
+.repere-cle:hover { border-color: var(--trait-clair); color: var(--texte); }
+.repere-cle-icone {
+  grid-row: span 2; width: 40px; height: 40px; border-radius: 10px;
+  display: grid; place-items: center; background: var(--panneau-doux); color: var(--texte-faible);
+}
+.repere-cle-valeur { font-family: var(--titre); font-size: 26px; font-weight: 750; line-height: 1; }
+.repere-cle-legende { font-size: 13.5px; color: var(--texte-faible); line-height: 1.35; }
+.repere-cle.signale .repere-cle-valeur { color: var(--corail); }
+.repere-cle.signale .repere-cle-icone { background: var(--corail-fond); color: var(--corail-clair); }
+
+
+/* --- Liste de tâches (tableau de bord Ressources) ------------------------- */
+.taches { display: flex; flex-direction: column; border: 1px solid var(--trait);
+          border-radius: 16px; background: var(--panneau); overflow: hidden; }
+.tache {
+  display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+  border-bottom: 1px solid var(--trait); text-decoration: none; color: var(--texte);
+}
+.tache:last-child { border-bottom: 0; }
+.tache:hover { background: var(--panneau-doux); color: var(--texte); }
+.tache-icone { width: 38px; height: 38px; flex: none; border-radius: 10px; display: grid;
+               place-items: center; background: var(--panneau-doux); color: var(--texte-faible); }
+.tache.critique .tache-icone { background: var(--corail-fond); color: var(--corail-clair); }
+.tache.haute .tache-icone { background: var(--ambre-fond); color: var(--ambre-clair); }
+.tache-texte { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.tache-texte strong { font-size: 15px; font-weight: 650; }
+.tache-texte span { font-size: 13.5px; color: var(--texte-faible); }
+.tache-fleche { color: var(--texte-faible); }
+
+/* --- Bandeau d'alerte compact ---------------------------------------------
+   Une ligne, une icône, un lien. Les anciens bandeaux tenaient en un
+   paragraphe de trois lignes encadré de rouge : ils prenaient la place de
+   l'écran qu'ils annonçaient. */
+.bandeau-alerte {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 12px 14px; border-radius: 12px;
+  background: var(--corail-fond); color: var(--corail-clair);
+  font-size: 14.5px; line-height: 1.45;
+}
+.bandeau-alerte > span { flex: 1; min-width: 220px; color: var(--texte-doux); }
+.bandeau-alerte strong { color: var(--corail-clair); }
+.bandeau-alerte svg { flex: none; }
+.bandeau-alerte .bouton-discret { color: var(--corail-clair); height: 34px; }
+.bandeau-ambre { background: var(--ambre-fond); color: var(--ambre-clair); }
+.bandeau-ambre strong { color: var(--ambre-clair); }
+
+/* --- Lignes cliquables ------------------------------------------------------ */
+.ligne-cliquable { cursor: pointer; }
+.ligne-cliquable:focus-visible { outline: 2px solid var(--ambre); outline-offset: -2px; }
+.tableau tbody tr.ligne-cliquable:hover { background: var(--panneau-doux); }
+.tableau tbody tr.ligne-cliquable:hover td:first-child { box-shadow: inset 3px 0 0 var(--ambre); }
+
+/* --- Panneau de description -------------------------------------------------- */
+.apercu { display: flex; flex-direction: column; gap: 20px; }
+.apercu-barre { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.apercu-navigation { display: inline-flex; align-items: center; gap: 8px;
+                     font-size: 13px; color: var(--texte-faible); }
+.apercu-navigation .bouton-icone { width: 34px; height: 34px; }
+.apercu-navigation .bouton-icone:disabled { opacity: 0.35; cursor: default; }
+.apercu-resume { margin: 0; font-size: 15px; line-height: 1.55; color: var(--texte-doux); }
+.apercu-section { display: flex; flex-direction: column; gap: 10px;
+                  padding-top: 16px; border-top: 1px solid var(--trait); }
+.apercu-section h3 { font-size: 13px; font-weight: 700; letter-spacing: 0.05em;
+                     text-transform: uppercase; color: var(--texte-discret); font-family: var(--corps); }
+.apercu-champs { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; }
+.apercu-champs > div { min-width: 0; }
+.apercu-champs > div.large, .apercu-champs > div:only-child { grid-column: 1 / -1; }
+.apercu-champs dt { font-size: 12.5px; color: var(--texte-faible); margin-bottom: 2px; }
+.apercu-champs dd { margin: 0; font-size: 14.5px; color: var(--texte); overflow-wrap: anywhere; line-height: 1.45; }
+.apercu-actions { display: flex; gap: 8px; flex-wrap: wrap;
+                  padding-top: 16px; border-top: 1px solid var(--trait); }
+@media (max-width: 520px) { .apercu-champs { grid-template-columns: 1fr; } }

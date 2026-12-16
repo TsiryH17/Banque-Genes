@@ -1,88 +1,130 @@
-.disposition { display: flex; flex-wrap: wrap; min-height: 100vh; }
+/* Coque du back office.
 
-/* --- Colonne de navigation ------------------------------------------------ */
-.rail {
-  flex: 0 0 104px;
-  background: var(--panneau);
-  border-right: 1px solid var(--trait);
-  padding: 18px 8px 24px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
+   Version précédente : un rail de 104 px, icône au-dessus d'un libellé de
+   onze pixels, deux étages de navigation (l'espace, puis la page) et un
+   bandeau en haut qui répétait « accès réservé au personnel » sur chaque
+   écran. Résultat rapporté : on s'y perd.
+
+   Ici : un menu de 252 px où chaque entrée se lit comme une ligne de texte,
+   la bascule d'espace tout en haut, le compte tout en bas, et plus de
+   bandeau — la page commence par son titre. La page où l'on est se signale
+   par un fond et un trait ambre discrets, plus par un aplat qui criait. */
+
+.bo { display: flex; min-height: 100vh; background: var(--fond); }
+
+/* --- Menu latéral --------------------------------------------------------- */
+.menu {
+  position: sticky; top: 0; height: 100vh; flex: 0 0 252px;
+  display: flex; flex-direction: column;
+  background: var(--panneau); border-right: 1px solid var(--trait);
 }
-.rail-logo img { height: 38px; width: auto; display: block; }
-.rail-logo {
-  width: 48px; height: 48px;
-  border-radius: var(--coin-element);
-  background: #f6f8f4;
-  color: var(--fond);
-  font-family: var(--titre);
-  font-weight: 800;
-  font-size: 24px;
-  display: flex; align-items: center; justify-content: center;
+.menu-tete { display: flex; align-items: center; gap: 12px; padding: 18px 18px 14px; }
+.menu-logo {
+  width: 40px; height: 40px; flex: none; border-radius: 12px;
+  background: #f6f8f4; display: grid; place-items: center; overflow: hidden;
 }
-.rail-section { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; }
-.rail-separateur { width: 56px; height: 1px; background: var(--trait); margin: 10px 0 6px; }
-.rail-titre {
-  font-family: var(--machine);
-  font-size: 8px;
-  letter-spacing: 0.1em;
-  color: var(--texte-discret);
-  text-transform: uppercase;
-  margin-bottom: 6px;
+.menu-logo img { height: 32px; width: auto; display: block; }
+.menu-marque { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.menu-marque strong { font-family: var(--titre); font-size: 16px; letter-spacing: -0.01em; }
+.menu-marque span { font-size: 12.5px; color: var(--texte-faible); }
+
+.menu-espaces {
+  margin: 0 14px 6px; padding: 4px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  background: var(--fond); border: 1px solid var(--trait); border-radius: 12px;
 }
-.rail-lien {
-  position: relative;
-  width: 88px;
-  padding: 10px 4px;
-  border-radius: var(--coin-element);
-  color: var(--texte-doux);
-  text-decoration: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  text-align: center;
+.menu-espace {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 8px 6px; border-radius: 9px;
+  color: var(--texte-faible); text-decoration: none; font-size: 13.5px; font-weight: 600;
 }
-.rail-lien:hover { background: var(--panneau-doux); color: var(--texte); }
-.rail-lien.actif { background: var(--ambre); color: var(--ambre-encre); font-weight: 700; }
-.rail-lien.actif:hover { background: var(--ambre-clair); color: var(--ambre-encre); }
-.rail-compteur {
-  position: absolute;
-  top: 4px; right: 10px;
-  background: var(--corail);
-  color: var(--corail-encre);
-  border-radius: 999px;
-  padding: 1px 6px;
-  font-size: 10px;
-  font-weight: 700;
+.menu-espace:hover { color: var(--texte); background: var(--panneau-doux); }
+.menu-espace.actif { background: var(--panneau-doux); color: var(--texte);
+                     box-shadow: inset 0 0 0 1px var(--trait-fort); }
+.menu-espace.actif svg { color: var(--menthe); }
+
+.menu-nav { flex: 1; overflow-y: auto; padding: 8px 10px 16px; scrollbar-width: thin; }
+.menu-groupe { display: flex; flex-direction: column; gap: 1px; margin-top: 12px; }
+.menu-groupe:first-child { margin-top: 4px; }
+.menu-groupe-titre {
+  padding: 0 10px 6px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--texte-discret);
+}
+.menu-lien {
+  position: relative; display: flex; align-items: center; gap: 11px;
+  padding: 8px 10px; border-radius: 10px;
+  color: var(--texte-attenue); text-decoration: none; font-size: 14.5px; font-weight: 500;
+}
+.menu-lien svg { flex: none; color: var(--texte-faible); }
+.menu-lien:hover { background: var(--panneau-doux); color: var(--texte); }
+.menu-lien:hover svg { color: var(--texte-attenue); }
+.menu-lien.actif { background: var(--panneau-doux); color: var(--texte); font-weight: 650; }
+.menu-lien.actif svg { color: var(--ambre); }
+.menu-lien.actif::before {
+  content: ""; position: absolute; left: -10px; top: 8px; bottom: 8px;
+  width: 3px; border-radius: 0 3px 3px 0; background: var(--ambre);
+}
+.menu-lien span:nth-child(2) { flex: 1; min-width: 0; }
+.menu-compteur {
+  min-width: 22px; padding: 1px 7px; border-radius: 999px; text-align: center;
+  background: var(--corail-fond); color: var(--corail-clair);
+  font-size: 12px; font-weight: 700;
 }
 
-/* --- Bandeau et contenu --------------------------------------------------- */
-.zone { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; }
-.entete {
-  padding: 18px 32px;
-  border-bottom: 1px solid var(--trait);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-}
-.entete-compte { display: flex; align-items: center; gap: 12px; }
-.entete-role { font-size: 12px; color: var(--texte-faible); }
+.menu-pied { border-top: 1px solid var(--trait); padding: 12px 14px 16px; }
+.menu-compte { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .avatar {
-  width: 40px; height: 40px;
-  border-radius: var(--coin-bouton);
-  background: var(--menthe);
-  color: var(--menthe-encre);
-  font-weight: 700;
-  display: flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; flex: none; border-radius: 10px;
+  background: var(--menthe); color: var(--menthe-encre);
+  font-weight: 700; font-size: 14px; display: grid; place-items: center;
 }
-.contenu { padding: 26px 32px 56px; }
+.menu-compte-texte { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; flex: 1; }
+.menu-compte-texte strong { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.menu-compte-texte span { font-size: 12.5px; color: var(--texte-faible);
+                          white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.menu-outils { display: flex; gap: 6px; margin-top: 10px; }
+.menu-outil {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 34px; padding: 0 8px; border-radius: 9px;
+  border: 1px solid var(--trait); background: transparent; color: var(--texte-faible);
+  font: inherit; font-size: 12.5px; font-weight: 600; text-decoration: none; cursor: pointer;
+}
+.menu-outil:hover { background: var(--panneau-doux); color: var(--texte); }
+
+/* --- Zone de travail ------------------------------------------------------ */
+.bo-zone { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.bo-barre { display: none; }
+.contenu { width: 100%; max-width: 1240px; padding: 30px 36px 64px; }
+
+/* Typographie de travail : les titres de page gardent la police maison,
+   mais à une taille qui laisse la place au contenu. */
+.bo .contenu h1 { font-size: 28px; font-weight: 750; line-height: 1.15; }
+.bo .contenu h2 { font-size: 19px; font-weight: 700; }
+.bo .contenu h3 { font-size: 16px; }
+/* Le petit texte en capitales machine sous un titre se lisait mal ; il
+   devient une phrase ordinaire. */
+.bo .contenu h1 + .etiquette,
+.bo .contenu .pile > h1 + span.etiquette {
+  font-family: var(--corps); font-size: 14.5px; letter-spacing: 0; text-transform: none;
+  color: var(--texte-faible);
+}
+.bo .contenu > .pile, .bo .contenu > div { gap: 22px; }
+
+/* Boutons, un cran plus sobres. */
+.bo .bouton { height: 40px; padding: 0 16px; font-size: 14px; border-radius: 11px; }
+.bo .bouton svg { flex: none; }
+.bo .bouton-secondaire { background: var(--panneau-doux); border: 1px solid var(--trait-fort); }
+.bo .bouton-secondaire:hover { background: var(--trait); }
+.bo .bouton-discret {
+  background: transparent; border: 0; color: var(--texte-attenue); padding: 0 10px; font-weight: 600;
+}
+.bo .bouton-discret:hover { background: var(--panneau-doux); color: var(--texte); }
+.bo .champ { height: 42px; border-radius: 10px; }
+.bo .panneau { border-radius: 18px; }
+.bo .tableau th {
+  font-family: var(--corps); font-size: 12.5px; letter-spacing: 0.02em;
+  text-transform: none; color: var(--texte-faible);
+}
+.bo .tableau td { padding: 13px 12px; }
 
 /* --- Page de connexion ---------------------------------------------------- */
 .connexion {
@@ -170,3 +212,46 @@
 @media (max-width: 720px) {
   .reseau { margin: 0 16px 14px; }
 }
+
+
+/* --- Écrans étroits -------------------------------------------------------
+   Sous 1000 px le menu quitte l'écran et revient par le bouton ☰ d'une
+   petite barre : un technicien sur sa parcelle voit la page, pas le menu. */
+@media (max-width: 1000px) {
+  .bo { display: block; }
+  .bo-barre {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px; background: var(--panneau); border-bottom: 1px solid var(--trait);
+  }
+  .bo-barre .menu-logo { width: 34px; height: 34px; }
+  .bo-barre .menu-logo img { height: 26px; }
+  .bo-barre-titre { font-weight: 700; font-size: 15px; flex: 1; min-width: 0;
+                    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .menu {
+    position: fixed; z-index: 60; left: 0; top: 0; bottom: 0; height: auto;
+    width: min(300px, 86vw); transform: translateX(-105%);
+    transition: transform 0.2s ease-out; box-shadow: 0 0 60px rgba(0, 0, 0, 0.6);
+  }
+  .menu.ouvert { transform: none; }
+  .menu-voile { position: fixed; inset: 0; z-index: 55; background: rgba(4, 8, 6, 0.6); }
+  .contenu { padding: 20px 16px 56px; }
+  .bo .contenu h1 { font-size: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .menu { transition: none; } }
+.menu-outil.carre { flex: 0 0 34px; padding: 0; }
+
+/* Les pastilles et petits intitulés en capitales machine faisaient un bruit
+   de fond sur chaque écran. Dans le back office, ils deviennent du texte
+   ordinaire ; la police machine reste réservée aux codes. */
+.bo .pastille {
+  font-family: var(--corps); font-size: 12.5px; font-weight: 600; letter-spacing: 0;
+  padding: 4px 10px;
+}
+.bo .groupe-titre, .bo .jauge-reperes, .bo .etiquette {
+  font-family: var(--corps); letter-spacing: 0.01em; text-transform: none;
+  font-size: 13px; color: var(--texte-faible);
+}
+.bo .etiquette.code, .bo .code { font-family: var(--machine); }
+/* Un code d'accession ne se coupe pas en deux lignes. */
+.bo .tableau .code, .bo .tableau td a.code { white-space: nowrap; }

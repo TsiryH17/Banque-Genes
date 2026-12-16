@@ -22,6 +22,14 @@ import Regenerations from "./pages/Regenerations.jsx";
 import Scanner from "./pages/Scanner.jsx";
 import Statistiques from "./pages/Statistiques.jsx";
 import Stocks from "./pages/Stocks.jsx";
+import Baremes from "./pages/semences/Baremes.jsx";
+import Campagne from "./pages/semences/Campagne.jsx";
+import CulturesRente from "./pages/semences/CulturesRente.jsx";
+import DemandesSemence from "./pages/semences/DemandesSemence.jsx";
+import IncidentsSemence from "./pages/semences/Incidents.jsx";
+import Parcelles from "./pages/semences/Parcelles.jsx";
+import Plans from "./pages/semences/Plans.jsx";
+import Tracabilite from "./pages/semences/Tracabilite.jsx";
 import Accueil from "./public/Accueil.jsx";
 import Boutique from "./public/Boutique.jsx";
 import CataloguePublic from "./public/CataloguePublic.jsx";
@@ -101,8 +109,23 @@ function BackOffice() {
         <Route path="accessions/nouvelle" element={<FormulaireAccession />} />
         <Route path="accessions/:id" element={<FicheAccession />} />
         <Route path="accessions/:id/modifier" element={<FormulaireAccession />} />
-        <Route path="stocks" element={<Stocks />} />
         <Route path="viabilite" element={<Stocks seulementBloques />} />
+
+        {/* Espace semences : magasin, multiplication, parcelles.
+            Les stocks y vivent désormais ; l'ancienne adresse redirige, pour
+            ne pas casser les liens déjà notés ou mis en favori. */}
+        <Route path="semences" element={<Campagne />} />
+        <Route path="semences/stocks" element={<Stocks />} />
+        <Route path="semences/tracabilite" element={<Tracabilite />} />
+        <Route path="semences/demandes" element={<DemandesSemence />} />
+        <Route path="semences/plans" element={<Plans />} />
+        <Route path="semences/plans/:id" element={<Plans />} />
+        <Route path="semences/baremes" element={<Baremes />} />
+        <Route path="semences/rente" element={<CulturesRente />} />
+        <Route path="semences/parcelles" element={<Parcelles />} />
+        <Route path="semences/parcelles/:id" element={<Parcelles />} />
+        <Route path="semences/incidents" element={<IncidentsSemence />} />
+        <Route path="stocks" element={<Navigate to="/admin/semences/stocks" replace />} />
         <Route path="regenerations" element={<Regenerations />} />
         <Route path="demandes" element={<Demandes />} />
         <Route path="imports" element={<Imports />} />

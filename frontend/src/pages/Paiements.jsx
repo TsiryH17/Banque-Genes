@@ -6,6 +6,8 @@
 import { useState } from "react";
 import { api } from "../api/client.js";
 import { useApi } from "../composants/useApi.js";
+import * as Icone from "../composants/Icones.jsx";
+import { Puces } from "../composants/Page.jsx";
 
 function ariary(montant) {
   return `${Number(montant).toLocaleString("fr-FR")} Ar`;
@@ -51,18 +53,14 @@ export default function Paiements() {
       <div className="ligne" style={{ justifyContent: "space-between", flexWrap: "wrap",
                                       gap: 12, alignItems: "flex-end" }}>
         <div className="pile" style={{ gap: 4 }}>
-          <h1 style={{ margin: 0 }}>Paiements déclarés</h1>
+          <h1>Paiements déclarés</h1>
           <p style={{ margin: 0, color: "var(--texte-attenue)" }}>
             Rapprochez la référence du relevé de l'opérateur avant de valider.
             Un client qui a payé attend sa confirmation.
           </p>
         </div>
-        <div className="ligne" style={{ gap: 8 }}>
-          <button type="button" className={filtre === "1" ? "bouton" : "bouton-secondaire"}
-                  onClick={() => setFiltre("1")}>À vérifier</button>
-          <button type="button" className={filtre === "0" ? "bouton" : "bouton-secondaire"}
-                  onClick={() => setFiltre("0")}>Tous</button>
-        </div>
+        <Puces valeur={filtre} onChange={setFiltre} libelle="Filtrer les paiements"
+               options={[["1", "À vérifier"], ["0", "Tous"]]} />
       </div>
 
       {erreur && <p className="message-erreur">{erreur}</p>}
@@ -161,15 +159,15 @@ export default function Paiements() {
                   <button type="button" className="bouton" disabled={enCours}
                           style={{ height: 52, fontSize: 16 }}
                           onClick={() => decider("valider")}>
-                    Valider le paiement
+                    <Icone.Valider size={18} /> Valider le paiement
                   </button>
                   <button type="button" className="bouton-secondaire" disabled={enCours || !motif.trim()}
                           onClick={() => decider("refuser", { motif, annuler_commande: false })}>
-                    Demander une correction au client
+                    <Icone.Refuser size={18} /> Demander une correction au client
                   </button>
                   <button type="button" className="bouton-alerte" disabled={enCours || !motif.trim()}
                           onClick={() => decider("refuser", { motif, annuler_commande: true })}>
-                    Annuler la commande
+                    <Icone.Refuser size={18} /> Annuler la commande
                   </button>
                   <p style={{ margin: 0, fontSize: 13, color: "var(--texte-faible)",
                               lineHeight: 1.45 }}>

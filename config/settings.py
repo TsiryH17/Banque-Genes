@@ -1,4 +1,4 @@
-"""Configuration du projet « Banque de gènes FOFIFA »."""
+"""Configuration du projet « Semences FOFIFA »."""
 import os
 from datetime import timedelta
 from pathlib import Path
@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     "apps.imports",
     "apps.ventes",
     "apps.distribution",
+    "apps.semences",
 ]
 
 MIDDLEWARE = [
@@ -175,7 +176,7 @@ EMAIL_PORT = int(env("EMAIL_PORT", "587"))
 EMAIL_HOST_USER = env("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = env("EMAIL_USE_TLS", "1") == "1"
-DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "banque-de-genes@fofifa.mg")
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "semences@fofifa.mg")
 
 # Passerelle SMS : chemin d'une classe exposant `envoyer(numero, texte)`.
 # Vide = la passerelle de développement, qui écrit dans le journal.
@@ -195,3 +196,7 @@ SEUIL_GERMINATION_DEFAUT = int(env("SEUIL_GERMINATION", "75"))
 SEUIL_QUANTITE_CRITIQUE = int(env("SEUIL_QUANTITE_CRITIQUE", "5"))
 # Nombre d'années entre deux tests de viabilité.
 PERIODICITE_TEST_VIABILITE_ANS = int(env("PERIODICITE_TEST_VIABILITE_ANS", "3"))
+# Entre la dernière récolte d'un plan de multiplication et la livraison :
+# séchage, tri, test de germination, ensachage. Un plan qui récolte la veille
+# de la livraison livre de la semence humide et non contrôlée.
+DELAI_CONDITIONNEMENT_JOURS = int(env("DELAI_CONDITIONNEMENT_JOURS", "45"))

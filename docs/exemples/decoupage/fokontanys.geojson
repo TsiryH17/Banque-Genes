@@ -1,0 +1,286 @@
+{
+ "type": "FeatureCollection",
+ "name": "Exemple — fokontanys (ne remplace pas le BD100)",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "NOM": "Ambohibary Centre",
+    "CODE": "FOK-001",
+    "PARENT": "Ambohibary"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       47.003299999999996,
+       -19.8959
+      ],
+      [
+       47.0633,
+       -19.8959
+      ],
+      [
+       47.0633,
+       -19.8359
+      ],
+      [
+       47.003299999999996,
+       -19.8359
+      ],
+      [
+       47.003299999999996,
+       -19.8959
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "NOM": "Betafo Ambany",
+    "CODE": "FOK-002",
+    "PARENT": "Betafo"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       46.815,
+       -19.865000000000002
+      ],
+      [
+       46.875,
+       -19.865000000000002
+      ],
+      [
+       46.875,
+       -19.805
+      ],
+      [
+       46.815,
+       -19.805
+      ],
+      [
+       46.815,
+       -19.865000000000002
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "NOM": "Tsiroanomandidy Plaine",
+    "CODE": "FOK-003",
+    "PARENT": "Tsiroanomandidy"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       46.01,
+       -18.8
+      ],
+      [
+       46.07,
+       -18.8
+      ],
+      [
+       46.07,
+       -18.74
+      ],
+      [
+       46.01,
+       -18.74
+      ],
+      [
+       46.01,
+       -18.8
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "NOM": "Mahitsy Avaratra",
+    "CODE": "FOK-004",
+    "PARENT": "Mahitsy"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       47.19,
+       -18.82
+      ],
+      [
+       47.25,
+       -18.82
+      ],
+      [
+       47.25,
+       -18.759999999999998
+      ],
+      [
+       47.19,
+       -18.759999999999998
+      ],
+      [
+       47.19,
+       -18.82
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "NOM": "Sambava Centre",
+    "CODE": "FOK-005",
+    "PARENT": "Sambava"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       50.137,
+       -14.296
+      ],
+      [
+       50.197,
+       -14.296
+      ],
+      [
+       50.197,
+       -14.236
+      ],
+      [
+       50.137,
+       -14.236
+      ],
+      [
+       50.137,
+       -14.296
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "NOM": "Fénérive Centre",
+    "CODE": "FOK-006",
+    "PARENT": "Fénérive-Est"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       49.379999999999995,
+       -17.41
+      ],
+      [
+       49.44,
+       -17.41
+      ],
+      [
+       49.44,
+       -17.349999999999998
+      ],
+      [
+       49.379999999999995,
+       -17.349999999999998
+      ],
+      [
+       49.379999999999995,
+       -17.41
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "NOM": "Ambanja Centre",
+    "CODE": "FOK-007",
+    "PARENT": "Ambanja"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       48.421,
+       -13.709
+      ],
+      [
+       48.481,
+       -13.709
+      ],
+      [
+       48.481,
+       -13.649000000000001
+      ],
+      [
+       48.421,
+       -13.649000000000001
+      ],
+      [
+       48.421,
+       -13.709
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "NOM": "Toamasina Centre",
+    "CODE": "FOK-008",
+    "PARENT": "Toamasina"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       49.372,
+       -18.179000000000002
+      ],
+      [
+       49.432,
+       -18.179000000000002
+      ],
+      [
+       49.432,
+       -18.119
+      ],
+      [
+       49.372,
+       -18.119
+      ],
+      [
+       49.372,
+       -18.179000000000002
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

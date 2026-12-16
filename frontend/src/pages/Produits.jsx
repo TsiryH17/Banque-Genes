@@ -4,6 +4,9 @@ import { useAuth } from "../api/Authentification.jsx";
 import Photo from "../composants/Photo.jsx";
 import { useApi } from "../composants/useApi.js";
 import { ariary } from "../public/panier.js";
+import * as Icone from "../composants/Icones.jsx";
+import { useApercu } from "../composants/Page.jsx";
+import { decrireProduit } from "../composants/apercus.jsx";
 
 const CATEGORIES = [
   ["SEMENCE", "Semence"], ["PLANT", "Plant ou bouture"], ["VITROPLANT", "Vitroplant"],
@@ -20,20 +23,23 @@ export default function Produits() {
   const { peut } = useAuth();
   const [publie, setPublie] = useState("");
   const { donnees, chargement, erreur, recharger } = useApi("/produits/", { publie });
+  const apercu = useApercu({ libelle: "Voir le produit",
+    decrire: (produit) => decrireProduit(produit, {
+      peutModifier: peut("gererVentes"), modifier: () => setEdition(produit) }) });
   const [edition, setEdition] = useState(null);
 
   return (
     <div className="pile" style={{ gap: 20 }}>
       <div className="ligne" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 14 }}>
         <div className="pile" style={{ gap: 4 }}>
-          <h1 style={{ fontSize: 36 }}>Produits</h1>
+          <h1>Produits</h1>
           <span className="etiquette">
             {donnees ? `${donnees.count} produit(s)` : "…"} · seuls les lots commerciaux alimentent la boutique
           </span>
         </div>
         {peut("gererVentes") && (
           <button type="button" className="bouton" onClick={() => setEdition({})}>
-            + Nouveau produit
+            <Icone.Ajouter size={18} /> Nouveau produit
           </button>
         )}
       </div>
@@ -61,8 +67,8 @@ export default function Produits() {
               </tr>
             </thead>
             <tbody>
-              {donnees.results.map((produit) => (
-                <tr key={produit.id}>
+              {donnees.results.map((produit, i, liste) => (
+                <tr key={produit.id} {...apercu.ligne(produit, i, liste)}>
                   <td style={{ fontWeight: 600 }}>{produit.nom}</td>
                   <td>{produit.categorie_libelle}</td>
                   <td style={{ color: "var(--texte-attenue)" }}>{produit.conditionnement}</td>
@@ -83,7 +89,7 @@ export default function Produits() {
                     {peut("gererVentes") && (
                       <button type="button" className="bouton bouton-secondaire"
                         style={{ height: 36 }} onClick={() => setEdition(produit)}>
-                        Modifier
+                        <Icone.Modifier size={18} /> Modifier
                       </button>
                     )}
                   </td>
@@ -96,6 +102,7 @@ export default function Produits() {
               )}
             </tbody>
           </table>
+          {apercu.panneau}
         </div>
       )}
 
@@ -159,7 +166,7 @@ function FormulaireProduit({ produit, onFermer, onEnregistre }) {
   return (
     <div role="dialog" aria-modal="true" aria-label={creation ? "Nouveau produit" : "Modifier le produit"}
       style={{ position: "fixed", inset: 0, background: "rgba(5,10,8,0.72)", display: "flex",
-               alignItems: "center", justifyContent: "center", padding: 24, zIndex: 20,
+               alignItems: "center", justifyContent: "center", padding: 24, zIndex: 1900,
                overflowY: "auto" }}>
       <form className="panneau pile" style={{ gap: 16, width: "100%", maxWidth: 640, margin: "auto" }}
         onSubmit={enregistrer}>

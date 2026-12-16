@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useApi } from "../composants/useApi.js";
 import "./statistiques.css";
 import { api } from "../api/client.js";
+import * as Icone from "../composants/Icones.jsx";
 
 const COULEURS = {
   VEGETAL: "var(--menthe)", FORESTIER: "var(--ambre)",
@@ -64,7 +65,7 @@ export default function Statistiques() {
       <section className="panneau" style={{ gridColumn: "span 12", padding: 22 }}>
         <div className="ligne" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
           <div>
-            <h1 style={{ margin: 0 }}>Statistiques {donnees.annee}</h1>
+            <h1>Statistiques {donnees.annee}</h1>
             <p style={{ margin: "6px 0 0", color: "var(--encre-douce)" }}>
               De quoi remplir un rapport sans ressaisir une ligne.
             </p>
@@ -77,7 +78,7 @@ export default function Statistiques() {
                 <option key={a} value={a}>{a}</option>
               ))}
             </select>
-            <button className="bouton" onClick={exporter}>Exporter en CSV</button>
+            <button className="bouton" onClick={exporter}><Icone.Telecharger size={18} /> Exporter en CSV</button>
           </div>
         </div>
       </section>

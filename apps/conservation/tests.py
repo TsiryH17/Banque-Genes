@@ -183,11 +183,28 @@ class DroitsParRoleApi(APITestCase):
 
     def test_le_curateur_sort_du_materiel(self):
         self.client.force_authenticate(self.curateur)
-        reponse = self.client.post(f"/api/lots/{self.lot.pk}/sortir/",
-                                   {"quantite": 10, "motif": "Demande de recherche"})
+        reponse = self.client.post(
+            f"/api/lots/{self.lot.pk}/sortir/",
+            {"quantite": 10, "motif": "Demande de recherche",
+             "destination": "Programme riz — station d'Ambatobe"})
         self.assertEqual(reponse.status_code, 201)
         self.lot.refresh_from_db()
         self.assertEqual(self.lot.quantite, Decimal("490"))
+        # Le solde est recopié sur le mouvement : c'est ce qui permet de
+        # repérer plus tard une quantité modifiée hors du journal.
+        self.assertEqual(Decimal(reponse.data["solde_apres"]), Decimal("490"))
+        self.assertTrue(reponse.data["justifie"])
+
+    def test_une_sortie_sans_destinataire_est_refusee(self):
+        """Le cœur du problème des sorties clandestines : une ligne sans
+        destinataire ne permet, six mois plus tard, de retrouver personne."""
+        self.client.force_authenticate(self.curateur)
+        reponse = self.client.post(f"/api/lots/{self.lot.pk}/sortir/",
+                                   {"quantite": 10, "motif": "Sortie"})
+        self.assertEqual(reponse.status_code, 400)
+        self.assertIn("destination", reponse.data)
+        self.lot.refresh_from_db()
+        self.assertEqual(self.lot.quantite, Decimal("500"))
 
     def test_la_suppression_d_une_accession_est_refusee(self):
         self.client.force_authenticate(self.curateur)

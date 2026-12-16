@@ -1,4 +1,5 @@
 import csv
+from decimal import InvalidOperation
 
 from django.conf import settings
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -26,6 +27,7 @@ from apps.conservation.serializers import (AccessionDetailSerializer,
                                            TestViabiliteSerializer)
 from apps.core.models import Domaine, JournalAudit, Role
 from apps.core.permissions import DroitsParRole
+from apps.referentiels.models import Partenaire
 
 CHAMPS_MCPD = ["ACCENUMB", "GENUS", "SPECIES", "SUBTAXA", "CROPNAME", "ACCENAME",
                "SAMPSTAT", "ORIGCTY", "COLLSITE", "DECLATITUDE", "DECLONGITUDE",
@@ -52,7 +54,8 @@ class AccessionViewSet(VueTracee):
     permission_classes = [DroitsParRole]
     roles_lecture = [r.value for r in Role]
     roles_ecriture = [Role.CURATEUR]
-    filterset_fields = ["domaine", "statut", "site_detenteur", "taxon", "curateur",
+    filterset_fields = ["domaine", "taxon__filiere", "statut", "site_detenteur", "taxon",
+                        "curateur",
                         "visible_catalogue", "disponible_distribution", "sous_smta",
                         "type_conservation"]
     search_fields = ["numero", "nom_accession", "taxon__genre", "taxon__espece",
@@ -145,18 +148,38 @@ class LotViewSet(VueTracee):
 
     @action(detail=True, methods=["post"])
     def sortir(self, request, pk=None):
-        """Sortie de matériel : réservée au curateur, refusée si le lot est bloqué."""
+        """Sortie de matériel : réservée au curateur, refusée si le lot est bloqué.
+
+        Le destinataire est obligatoire. C'est la réponse au problème des
+        sorties qui n'apparaissent nulle part : six mois plus tard, une ligne
+        « sortie de matériel · 12 kg » sans destinataire ne permet ni de
+        retrouver la semence, ni de demander des comptes.
+        """
         lot = self.get_object()
+        beneficiaire_id = request.data.get("beneficiaire")
+        destination = (request.data.get("destination") or "").strip()
+        reference = (request.data.get("reference") or "").strip()
+        if not (beneficiaire_id or destination or reference):
+            raise ValidationError({"destination": (
+                "Indiquez qui reçoit la semence — partenaire, service, projet — "
+                "ou la référence de la pièce (demande, bordereau, commande).")})
+        beneficiaire = None
+        if beneficiaire_id:
+            beneficiaire = Partenaire.objects.filter(pk=beneficiaire_id).first()
+            if beneficiaire is None:
+                raise ValidationError({"beneficiaire": "Partenaire inconnu."})
         try:
             mouvement = lot.sortir(
                 quantite=request.data.get("quantite"),
                 motif=request.data.get("motif", "Sortie de matériel"),
-                utilisateur=request.user,
-                reference=request.data.get("reference", ""))
+                utilisateur=request.user, reference=reference,
+                beneficiaire=beneficiaire, destination=destination)
         except (DjangoValidationError, TypeError, ValueError) as erreur:
             raise ValidationError(getattr(erreur, "messages", [str(erreur)]))
         JournalAudit.tracer(request.user, JournalAudit.Action.SORTIE, lot,
-                            quantite=str(mouvement.quantite), motif=mouvement.motif)
+                            quantite=str(mouvement.quantite), motif=mouvement.motif,
+                            destination=destination or (beneficiaire.nom if beneficiaire
+                                                        else reference))
         return Response(MouvementSerializer(mouvement).data, status=status.HTTP_201_CREATED)
 
     @action(detail=True, methods=["post"])
@@ -167,10 +190,32 @@ class LotViewSet(VueTracee):
                 quantite=request.data.get("quantite"),
                 motif=request.data.get("motif", "Entrée de matériel"),
                 utilisateur=request.user,
-                reference=request.data.get("reference", ""))
+                reference=(request.data.get("reference") or "").strip(),
+                destination=(request.data.get("provenance") or "").strip())
         except (DjangoValidationError, TypeError, ValueError) as erreur:
             raise ValidationError(getattr(erreur, "messages", [str(erreur)]))
         return Response(MouvementSerializer(mouvement).data, status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=["post"])
+    def ajuster(self, request, pk=None):
+        """Correction d'inventaire, motif obligatoire, inscrite au journal."""
+        lot = self.get_object()
+        try:
+            mouvement = lot.ajuster(
+                nouvelle_quantite=request.data.get("quantite"),
+                motif=(request.data.get("motif") or "").strip(),
+                utilisateur=request.user,
+                reference=(request.data.get("reference") or "").strip())
+        except (DjangoValidationError, TypeError, ValueError, InvalidOperation) as erreur:
+            raise ValidationError(getattr(erreur, "messages", [str(erreur)]))
+        if mouvement is None:
+            return Response({"detail": "La quantité est inchangée."},
+                            status=status.HTTP_200_OK)
+        JournalAudit.tracer(request.user, JournalAudit.Action.MODIFICATION, lot,
+                            libelle=f"Ajustement d'inventaire {lot.code}",
+                            ecart=str(mouvement.quantite), motif=mouvement.motif)
+        return Response(MouvementSerializer(mouvement).data,
+                        status=status.HTTP_201_CREATED)
 
 
 class TestViabiliteViewSet(VueTracee):
@@ -184,12 +229,70 @@ class TestViabiliteViewSet(VueTracee):
 
 
 class MouvementViewSet(viewsets.ReadOnlyModelViewSet):
-    """Les mouvements se créent par les actions « sortir » et « entrer », jamais à la main."""
-    queryset = Mouvement.objects.select_related("lot__accession", "utilisateur")
+    """Journal des entrées et sorties. Les lignes se créent par les actions
+    « sortir », « entrer » et « ajuster », jamais à la main : c'est ce qui en
+    fait une pièce de contrôle et non un cahier qu'on remplit après coup."""
+    queryset = Mouvement.objects.select_related(
+        "lot__accession", "lot__emplacement__site", "utilisateur", "beneficiaire",
+        "etape__plan")
     serializer_class = MouvementSerializer
     permission_classes = [DroitsParRole]
-    filterset_fields = ["lot", "type", "lot__accession"]
-    ordering_fields = ["date"]
+    filterset_fields = ["lot", "type", "lot__accession", "utilisateur",
+                        "beneficiaire", "lot__usage", "lot__emplacement__site",
+                        "etape", "etape__plan"]
+    search_fields = ["motif", "reference", "destination", "lot__code",
+                     "lot__accession__numero"]
+    ordering_fields = ["date", "quantite"]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        parametres = self.request.query_params
+        depuis, jusqu_a = parametres.get("depuis"), parametres.get("jusqu_a")
+        if depuis:
+            qs = qs.filter(date__date__gte=depuis)
+        if jusqu_a:
+            qs = qs.filter(date__date__lte=jusqu_a)
+        # Les sorties dont on ne saurait pas, dans six mois, dire où est
+        # passée la semence : ni pièce, ni bénéficiaire, ni destination.
+        if parametres.get("non_justifies") == "1":
+            qs = qs.filter(type=Mouvement.Type.SORTIE, reference="",
+                           beneficiaire__isnull=True, destination="")
+        return qs
+
+    @action(detail=False, methods=["get"])
+    def export(self, request):
+        """Journal en CSV, pour le contrôle interne et les audits."""
+        reponse = HttpResponse(content_type="text/csv; charset=utf-8")
+        reponse["Content-Disposition"] = 'attachment; filename="mouvements_stock.csv"'
+        reponse.write("\ufeff")
+        colonnes = ["date", "type", "accession", "lot", "emplacement", "quantite",
+                    "unite", "solde_apres", "motif", "reference", "beneficiaire",
+                    "destination", "plan", "agent", "justifie"]
+        ecrivain = csv.writer(reponse, delimiter=";")
+        ecrivain.writerow(colonnes)
+        for mouvement in self.filter_queryset(self.get_queryset()):
+            ecrivain.writerow([
+                mouvement.date.strftime("%d/%m/%Y %H:%M"),
+                mouvement.get_type_display(),
+                mouvement.lot.accession.numero,
+                mouvement.lot.code,
+                mouvement.lot.emplacement.chemin(),
+                mouvement.quantite,
+                mouvement.lot.get_unite_display(),
+                mouvement.solde_apres if mouvement.solde_apres is not None else "",
+                mouvement.motif,
+                mouvement.reference,
+                mouvement.beneficiaire.nom if mouvement.beneficiaire_id else "",
+                mouvement.destination,
+                mouvement.etape.plan.numero if mouvement.etape_id else "",
+                str(mouvement.utilisateur) if mouvement.utilisateur_id
+                else "— non identifié —",
+                "oui" if mouvement.justifie else "NON",
+            ])
+        JournalAudit.objects.create(
+            utilisateur=request.user, action=JournalAudit.Action.MODIFICATION,
+            modele="Mouvement", libelle="Export du journal des mouvements")
+        return reponse
 
 
 class RegenerationViewSet(VueTracee):
@@ -216,7 +319,8 @@ class CataloguePublicViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [AllowAny]
     authentication_classes = []
     lookup_field = "numero"
-    filterset_fields = ["domaine", "disponible_distribution", "sous_smta"]
+    filterset_fields = ["domaine", "disponible_distribution", "sous_smta",
+                        "taxon__filiere"]
     search_fields = ["numero", "nom_accession", "taxon__nom_commun", "taxon__nom_malgache"]
 
     def get_queryset(self):

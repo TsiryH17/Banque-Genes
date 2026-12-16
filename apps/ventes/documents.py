@@ -39,7 +39,7 @@ def facture_commande(commande):
     page.setFont("Helvetica", 8)
     page.drawString(marge + 16 * mm, y - 1 * mm,
                     "Centre national de la recherche appliquée au développement rural")
-    page.drawString(marge + 16 * mm, y - 5 * mm, "Banque de gènes — vente de semences")
+    page.drawString(marge + 16 * mm, y - 5 * mm, "Vente de semences — FOFIFA")
 
     page.setFillColor(VERT)
     page.setFont("Helvetica-Bold", 20)
@@ -152,7 +152,7 @@ def facture_commande(commande):
     page.setFont("Helvetica", 7)
     page.drawString(marge, 18 * mm,
                     "FOFIFA — sous tutelle du MiASA et du MESupReS. Document émis "
-                    "par la plateforme de la banque de gènes.")
+                    "par la plateforme Semences du FOFIFA.")
     page.drawString(marge, 14 * mm,
                     f"État de la commande au {commande.modifie_le:%d/%m/%Y} : "
                     f"{commande.get_statut_display()}.")

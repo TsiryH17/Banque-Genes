@@ -136,7 +136,7 @@ def corps_du_message(utilisateur, alertes):
         lignes.append("")
 
     lignes += ["Le détail est dans l'application, écran « Pilotage ».", "",
-               "— Banque de gènes du FOFIFA"]
+               "— Semences FOFIFA"]
     return "\n".join(lignes)
 
 
@@ -160,11 +160,11 @@ def envoyer_alertes(aujourdhui=None, sms=False, simulation=False):
             continue
         envoye = envoyer_courriel(
             utilisateur.email,
-            f"Banque de gènes : {alertes['total']} point(s) à traiter",
+            f"Semences FOFIFA : {alertes['total']} point(s) à traiter",
             corps_du_message(utilisateur, alertes))
         if sms and utilisateur.telephone:
             envoyer_sms(utilisateur.telephone,
-                        f"Banque de gènes FOFIFA : {alertes['total']} point(s) a traiter "
+                        f"Semences FOFIFA : {alertes['total']} point(s) a traiter "
                         f"({len(alertes['lots_bloques'])} lot(s) bloque(s)).")
         rapport.append((utilisateur, alertes["total"], envoye))
     return rapport

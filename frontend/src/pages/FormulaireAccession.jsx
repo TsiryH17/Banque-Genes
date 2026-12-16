@@ -102,7 +102,7 @@ export default function FormulaireAccession() {
       </Link>
 
       <div className="pile" style={{ gap: 4 }}>
-        <h1 style={{ fontSize: 36 }}>
+        <h1>
           {creation ? "Nouvelle accession" : `Modifier ${existante?.numero || ""}`}
         </h1>
         <span className="etiquette">
@@ -139,7 +139,7 @@ export default function FormulaireAccession() {
             </select>
             <button type="button" className="bouton bouton-secondaire"
               style={{ flexShrink: 0 }} onClick={() => setNouveauTaxon(true)}>
-              + Nouveau
+              <Icone.Ajouter size={18} /> Nouveau
             </button>
           </div>
         </div>
@@ -305,7 +305,7 @@ function ListePartenaire({ id, libelle, partenaires, valeur, onChange, onCreer }
           ))}
         </select>
         <button type="button" className="bouton bouton-secondaire" style={{ flexShrink: 0 }}
-          onClick={onCreer}>+ Nouveau</button>
+          onClick={onCreer}><Icone.Ajouter size={18} /> Nouveau</button>
       </div>
     </div>
   );
@@ -406,7 +406,7 @@ export function Modale({ titre, enfantsLarges, children, onFermer, onValider, er
   return (
     <div role="dialog" aria-modal="true" aria-label={titre}
       style={{ position: "fixed", inset: 0, background: "rgba(5,10,8,0.72)", display: "flex",
-               alignItems: "center", justifyContent: "center", padding: 24, zIndex: 30,
+               alignItems: "center", justifyContent: "center", padding: 24, zIndex: 1900,
                overflowY: "auto" }}>
       <form className="panneau pile" style={{ gap: 16, width: "100%", maxWidth: 560, margin: "auto" }}
         onSubmit={onValider}>

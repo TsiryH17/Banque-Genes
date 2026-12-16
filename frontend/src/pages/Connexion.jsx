@@ -26,7 +26,7 @@ export default function Connexion() {
       <form className="connexion-carte" onSubmit={soumettre}>
         <div className="connexion-logo" aria-hidden="true">F</div>
         <div className="pile" style={{ gap: 6 }}>
-          <h1 style={{ fontSize: 32 }}>Banque de gènes</h1>
+          <h1 style={{ fontSize: 32 }}>Semences FOFIFA</h1>
           <p style={{ margin: 0, color: "var(--texte-faible)" }}>
             Espace réservé au personnel du FOFIFA.
           </p>

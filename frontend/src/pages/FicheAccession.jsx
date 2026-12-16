@@ -3,14 +3,17 @@ import { Link, useParams } from "react-router-dom";
 import { api } from "../api/client.js";
 import { useAuth } from "../api/Authentification.jsx";
 import * as Icone from "../composants/Icones.jsx";
+import { MenuActions, useApercu } from "../composants/Page.jsx";
 import Photo from "../composants/Photo.jsx";
 import { useApi } from "../composants/useApi.js";
 import { Modale, aplatir } from "./FormulaireAccession.jsx";
+import { decrireObservation } from "../composants/apercus.jsx";
 
 export default function FicheAccession() {
   const { id } = useParams();
   const { peut } = useAuth();
   const { donnees, chargement, erreur, recharger } = useApi(`/accessions/${id}/`);
+  const apercu = useApercu({ decrire: decrireObservation, libelle: "Voir l'observation" });
   const [lotEnCours, setLotEnCours] = useState(null);
   const [lotATester, setLotATester] = useState(null);
   const [caracterisation, setCaracterisation] = useState(false);
@@ -31,6 +34,7 @@ export default function FicheAccession() {
 
   return (
     <div className="pile" style={{ gap: 18 }}>
+      {apercu.panneau}
       <Link to="/admin/accessions" className="ligne" style={{ gap: 8, color: "var(--texte-faible)", textDecoration: "none", fontSize: 14 }}>
         <Icone.Retour width={16} height={16} /> Retour aux accessions
       </Link>
@@ -45,7 +49,7 @@ export default function FicheAccession() {
             {donnees.sous_smta && <span className="pastille pastille-ambre">SMTA</span>}
             {donnees.alerte_viabilite && <span className="pastille pastille-corail">À régénérer</span>}
           </div>
-          <h1 style={{ fontSize: 46 }}>{donnees.nom_accession || donnees.taxon_nom}</h1>
+          <h1>{donnees.nom_accession || donnees.taxon_nom}</h1>
           <p style={{ margin: 0, color: "var(--texte-attenue)", fontSize: 16 }}>
             <em>{donnees.taxon_nom}</em> · {donnees.culture} · {donnees.domaine_libelle}
           </p>
@@ -59,17 +63,20 @@ export default function FicheAccession() {
             <span style={{ fontSize: 13, color: "var(--texte-faible)" }}>{donnees.site_nom}</span>
           </div>
           <div className="ligne" style={{ gap: 8, flexWrap: "wrap" }}>
-            <BoutonTelechargement
-              chemin={`/accessions/${id}/etiquette/`}
-              nom={`etiquette_${donnees.numero}.pdf`}
-              libelle="Étiquette QR" />
-            <BoutonTelechargement
-              chemin={`/accessions/export-mcpd/?search=${encodeURIComponent(donnees.numero)}`}
-              nom={`${donnees.numero}_mcpd.csv`}
-              libelle="Export MCPD" />
             {peut("modifierAccession") && (
-              <Link to={`/admin/accessions/${id}/modifier`} className="bouton">Modifier</Link>
+              <Link to={`/admin/accessions/${id}/modifier`} className="bouton"><Icone.Modifier size={18} /> Modifier</Link>
             )}
+            {/* Les deux téléchargements servent une fois par an : ils
+                attendent dans le menu au lieu d'entourer « Modifier ». */}
+            <MenuActions actions={[
+              { libelle: "Télécharger l'étiquette QR (PDF)", Icone: Icone.Scanner,
+                onClick: () => api.telecharger(`/accessions/${id}/etiquette/`,
+                                               `etiquette_${donnees.numero}.pdf`) },
+              { libelle: "Exporter au format MCPD (CSV)", Icone: Icone.Telecharger,
+                onClick: () => api.telecharger(
+                  `/accessions/export-mcpd/?search=${encodeURIComponent(donnees.numero)}`,
+                  `${donnees.numero}_mcpd.csv`) },
+            ]} />
           </div>
         </div>
       </section>
@@ -137,7 +144,7 @@ export default function FicheAccession() {
             {peut("saisirStock") && (
               <button type="button" className="bouton bouton-secondaire" style={{ height: 38 }}
                 onClick={() => setCaracterisation(true)}>
-                + Saisir une observation
+                <Icone.Ajouter size={18} /> Saisir une observation
               </button>
             )}
           </div>
@@ -151,8 +158,8 @@ export default function FicheAccession() {
                 <tr><th>Descripteur</th><th>Valeur</th><th>Campagne</th><th>Date</th></tr>
               </thead>
               <tbody>
-                {donnees.observations.map((observation) => (
-                  <tr key={observation.id}>
+                {donnees.observations.map((observation, i, liste) => (
+                  <tr key={observation.id} {...apercu.ligne(observation, i, liste)}>
                     <td>{observation.descripteur_libelle}</td>
                     <td style={{ fontWeight: 600 }}>
                       {observation.valeur}
@@ -304,7 +311,7 @@ function DialogueSortie({ lot, onFermer, onFini }) {
 
   return (
     <div role="dialog" aria-modal="true" aria-label="Sortie de matériel"
-      style={{ position: "fixed", inset: 0, background: "rgba(5,10,8,0.72)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24, zIndex: 20 }}>
+      style={{ position: "fixed", inset: 0, background: "rgba(5,10,8,0.72)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24, zIndex: 1900 }}>
       <form className="panneau pile" style={{ gap: 16, width: "100%", maxWidth: 440 }} onSubmit={valider}>
         <div className="pile" style={{ gap: 4 }}>
           <h2>Sortir du matériel</h2>
@@ -344,30 +351,6 @@ function DialogueSortie({ lot, onFermer, onFini }) {
 /* --- Téléchargements protégés --------------------------------------------
    Un simple lien ne porte pas le jeton : on récupère le fichier puis on le
    remet au navigateur. */
-function BoutonTelechargement({ chemin, nom, libelle }) {
-  const [occupe, setOccupe] = useState(false);
-  const [erreur, setErreur] = useState(false);
-
-  async function telecharger() {
-    setOccupe(true);
-    setErreur(false);
-    try {
-      await api.telecharger(chemin, nom);
-    } catch {
-      setErreur(true);
-    } finally {
-      setOccupe(false);
-    }
-  }
-
-  return (
-    <button type="button" className="bouton bouton-secondaire" onClick={telecharger}
-      disabled={occupe} title={erreur ? "Le téléchargement a échoué" : undefined}>
-      {occupe ? "…" : erreur ? "Échec, réessayer" : libelle}
-    </button>
-  );
-}
-
 /* --- Saisie d'un test de germination -------------------------------------- */
 function DialogueTest({ lot, onFermer, onFini }) {
   const [valeurs, setValeurs] = useState({

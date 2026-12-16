@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
 from apps.conservation.models import (Accession, Lot, Mouvement, Observation, Regeneration,
@@ -24,6 +25,37 @@ class LotSerializer(serializers.ModelSerializer):
                   "sous_seuil_viabilite", "vendable", "remarques"]
         read_only_fields = ["dernier_taux", "date_dernier_test"]
 
+    def update(self, instance, donnees):
+        """Toute modification de quantité passe par un mouvement d'ajustement.
+
+        C'était le trou dans la traçabilité : sortir par l'action « sortir »
+        laissait une ligne au journal, mais corriger le champ « quantité » par
+        l'API ou le formulaire n'en laissait aucune. Une sortie dissimulée
+        ressemblait alors à une correction d'inventaire.
+        """
+        nouvelle = donnees.pop("quantite", None)
+        if nouvelle is not None and nouvelle != instance.quantite:
+            motif = (self.context.get("request").data.get("motif_ajustement")
+                     if self.context.get("request") else None)
+            if not (motif or "").strip():
+                raise serializers.ValidationError({"motif_ajustement": (
+                    "Modifier la quantité d'un lot est un ajustement "
+                    "d'inventaire : indiquez le motif, il sera inscrit au "
+                    "journal des mouvements. Pour servir une demande, "
+                    "utilisez « sortir » plutôt que ce champ.")})
+            instance = super().update(instance, donnees)
+            try:
+                instance.ajuster(
+                    nouvelle, motif=motif,
+                    utilisateur=getattr(self.context.get("request"), "user", None),
+                    reference=(self.context["request"].data.get("reference_ajustement", "")
+                               if self.context.get("request") else ""))
+            except DjangoValidationError as erreur:
+                raise serializers.ValidationError(
+                    getattr(erreur, "messages", [str(erreur)]))
+            return instance
+        return super().update(instance, donnees)
+
 
 class TestViabiliteSerializer(serializers.ModelSerializer):
     lot_code = serializers.CharField(source="lot.code", read_only=True)
@@ -37,13 +69,32 @@ class TestViabiliteSerializer(serializers.ModelSerializer):
 class MouvementSerializer(serializers.ModelSerializer):
     lot_code = serializers.CharField(source="lot.code", read_only=True)
     accession_numero = serializers.CharField(source="lot.accession.numero", read_only=True)
+    accession_nom = serializers.CharField(source="lot.accession.nom_accession",
+                                          read_only=True)
+    unite = serializers.CharField(source="lot.get_unite_display", read_only=True)
+    emplacement = serializers.CharField(source="lot.emplacement.chemin", read_only=True)
+    site = serializers.CharField(source="lot.emplacement.site.nom", read_only=True)
     type_libelle = serializers.CharField(source="get_type_display", read_only=True)
+    agent_nom = serializers.SerializerMethodField()
+    beneficiaire_nom = serializers.CharField(source="beneficiaire.nom", read_only=True)
+    plan_numero = serializers.CharField(source="etape.plan.numero", read_only=True)
+    justifie = serializers.BooleanField(read_only=True)
 
     class Meta:
         model = Mouvement
-        fields = ["id", "lot", "lot_code", "accession_numero", "type", "type_libelle",
-                  "quantite", "motif", "reference", "date", "utilisateur"]
-        read_only_fields = ["date"]
+        fields = ["id", "lot", "lot_code", "accession_numero", "accession_nom",
+                  "unite", "emplacement", "site", "type", "type_libelle",
+                  "quantite", "solde_apres", "motif", "reference", "date",
+                  "utilisateur", "agent_nom", "beneficiaire", "beneficiaire_nom",
+                  "destination", "etape", "plan_numero", "justifie"]
+        read_only_fields = ["date", "solde_apres"]
+
+    def get_agent_nom(self, mouvement):
+        """Jamais vide : une sortie dont l'auteur a été supprimé du personnel
+        reste une sortie, et doit se lire comme telle."""
+        if not mouvement.utilisateur_id:
+            return "— non identifié —"
+        return str(mouvement.utilisateur)
 
 
 class RegenerationSerializer(serializers.ModelSerializer):

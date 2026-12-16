@@ -31,8 +31,15 @@ export class ErreurApi extends Error {
 }
 
 function messageLisible(statut, corps) {
+  /* L'API renvoie trois formes : une chaîne, une liste de messages sans
+     champ (« Stock insuffisant : … »), ou un objet champ → messages. La
+     liste doit être traitée avant l'objet : sans cela, Object.entries la
+     numérote et l'écran affichait « 0 : Stock insuffisant… ». */
+  if (Array.isArray(corps)) return corps.join(" ");
+  if (typeof corps === "string") return corps;
   if (corps && typeof corps === "object") {
     if (corps.detail) return corps.detail;
+    if (Array.isArray(corps.non_field_errors)) return corps.non_field_errors.join(" ");
     const premier = Object.entries(corps)[0];
     if (premier) {
       const [champ, valeur] = premier;

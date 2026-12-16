@@ -6,8 +6,8 @@ from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from apps.ventes.partage import apercu_produit
 
-admin.site.site_header = "Banque de gènes FOFIFA"
-admin.site.site_title = "Banque de gènes FOFIFA"
+admin.site.site_header = "Semences FOFIFA"
+admin.site.site_title = "Semences FOFIFA"
 admin.site.index_title = "Administration"
 
 urlpatterns = [
@@ -20,6 +20,7 @@ urlpatterns = [
     path("api/", include("apps.imports.urls")),
     path("api/", include("apps.ventes.urls")),
     path("api/", include("apps.distribution.urls")),
+    path("api/", include("apps.semences.urls")),
     # Aperçu pour WhatsApp et Facebook : hors /api/, c'est une page, pas une API.
     path("partage/produit/<int:produit_id>/", apercu_produit, name="partage-produit"),
 ]

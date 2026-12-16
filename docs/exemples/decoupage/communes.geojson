@@ -1,0 +1,286 @@
+{
+ "type": "FeatureCollection",
+ "name": "Exemple — communes (ne remplace pas le BD100)",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "NOM": "Ambohibary",
+    "CODE": "COM-001",
+    "PARENT": "Antsirabe II"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       46.933299999999996,
+       -19.9659
+      ],
+      [
+       47.1333,
+       -19.9659
+      ],
+      [
+       47.1333,
+       -19.7659
+      ],
+      [
+       46.933299999999996,
+       -19.7659
+      ],
+      [
+       46.933299999999996,
+       -19.9659
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "NOM": "Betafo",
+    "CODE": "COM-002",
+    "PARENT": "Betafo"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       46.745,
+       -19.935000000000002
+      ],
+      [
+       46.945,
+       -19.935000000000002
+      ],
+      [
+       46.945,
+       -19.735
+      ],
+      [
+       46.745,
+       -19.735
+      ],
+      [
+       46.745,
+       -19.935000000000002
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "NOM": "Tsiroanomandidy",
+    "CODE": "COM-003",
+    "PARENT": "Tsiroanomandidy"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       45.94,
+       -18.87
+      ],
+      [
+       46.14,
+       -18.87
+      ],
+      [
+       46.14,
+       -18.669999999999998
+      ],
+      [
+       45.94,
+       -18.669999999999998
+      ],
+      [
+       45.94,
+       -18.87
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "NOM": "Mahitsy",
+    "CODE": "COM-004",
+    "PARENT": "Ambohidratrimo"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       47.12,
+       -18.89
+      ],
+      [
+       47.32,
+       -18.89
+      ],
+      [
+       47.32,
+       -18.689999999999998
+      ],
+      [
+       47.12,
+       -18.689999999999998
+      ],
+      [
+       47.12,
+       -18.89
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "NOM": "Sambava",
+    "CODE": "COM-005",
+    "PARENT": "Sambava"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       50.067,
+       -14.366
+      ],
+      [
+       50.267,
+       -14.366
+      ],
+      [
+       50.267,
+       -14.166
+      ],
+      [
+       50.067,
+       -14.166
+      ],
+      [
+       50.067,
+       -14.366
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "NOM": "Fénérive-Est",
+    "CODE": "COM-006",
+    "PARENT": "Fénérive-Est"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       49.309999999999995,
+       -17.48
+      ],
+      [
+       49.51,
+       -17.48
+      ],
+      [
+       49.51,
+       -17.279999999999998
+      ],
+      [
+       49.309999999999995,
+       -17.279999999999998
+      ],
+      [
+       49.309999999999995,
+       -17.48
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "NOM": "Ambanja",
+    "CODE": "COM-007",
+    "PARENT": "Ambanja"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       48.351,
+       -13.779
+      ],
+      [
+       48.551,
+       -13.779
+      ],
+      [
+       48.551,
+       -13.579
+      ],
+      [
+       48.351,
+       -13.579
+      ],
+      [
+       48.351,
+       -13.779
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "NOM": "Toamasina",
+    "CODE": "COM-008",
+    "PARENT": "Toamasina I"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       49.302,
+       -18.249000000000002
+      ],
+      [
+       49.502,
+       -18.249000000000002
+      ],
+      [
+       49.502,
+       -18.049
+      ],
+      [
+       49.302,
+       -18.049
+      ],
+      [
+       49.302,
+       -18.249000000000002
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

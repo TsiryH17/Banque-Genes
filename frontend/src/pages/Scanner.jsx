@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../api/client.js";
+import * as Icone from "../composants/Icones.jsx";
 
 /* Scan des étiquettes.
    Deux lecteurs, dans cet ordre : BarcodeDetector quand le navigateur l'offre
@@ -140,7 +141,7 @@ export default function Scanner() {
   return (
     <div className="grille">
       <section className="panneau" style={{ gridColumn: "span 12", padding: 22 }}>
-        <h1 style={{ marginTop: 0 }}>Scanner une étiquette</h1>
+        <h1>Scanner une étiquette</h1>
         <p style={{ maxWidth: 620, color: "var(--encre-douce)" }}>
           Visez le QR code imprimé sur le sachet ou le bac. La fiche s'ouvre
           toute seule. Les mains prises, c'est plus sûr que de taper un numéro.
@@ -161,7 +162,7 @@ export default function Scanner() {
             </button>
           ) : (
             <button className="bouton bouton-secondaire" onClick={arreter}>
-              Arrêter la caméra
+              <Icone.Arreter size={18} /> Arrêter la caméra
             </button>
           )}
         </div>
@@ -182,7 +183,7 @@ export default function Scanner() {
             <input id="code-manuel" className="champ" value={saisie} autoComplete="off"
                    placeholder="RIZ-01266 ou L-2019-01"
                    onChange={(e) => setSaisie(e.target.value)} />
-            <button className="bouton" disabled={!saisie.trim() || occupe}>Ouvrir</button>
+            <button className="bouton" disabled={!saisie.trim() || occupe}>Ouvrir <Icone.Ouvrir size={16} /></button>
           </div>
         </form>
 

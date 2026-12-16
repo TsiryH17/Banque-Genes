@@ -1,5 +1,8 @@
 import { useState } from "react";
 import { useApi } from "../composants/useApi.js";
+import * as Icone from "../composants/Icones.jsx";
+import { useApercu } from "../composants/Page.jsx";
+import { decrireEntreeJournal } from "../composants/apercus.jsx";
 
 const ACTIONS = [
   ["", "Toutes les actions"],
@@ -18,6 +21,7 @@ const COULEUR = {
 };
 
 export default function Journal() {
+  const apercu = useApercu({ decrire: decrireEntreeJournal, libelle: "Voir l'entrée du journal" });
   const [action, setAction] = useState("");
   const [saisie, setSaisie] = useState("");
   const [recherche, setRecherche] = useState("");
@@ -30,7 +34,7 @@ export default function Journal() {
   return (
     <div className="pile" style={{ gap: 20 }}>
       <div className="pile" style={{ gap: 4 }}>
-        <h1 style={{ fontSize: 36 }}>Journal d'audit</h1>
+        <h1>Journal d'audit</h1>
         <span className="etiquette">
           {donnees ? `${donnees.count} entrée(s)` : "…"} · ce registre ne se modifie pas
         </span>
@@ -49,7 +53,7 @@ export default function Journal() {
             <option key={valeur} value={valeur}>{libelle}</option>
           ))}
         </select>
-        <button type="submit" className="bouton">Rechercher</button>
+        <button type="submit" className="bouton"><Icone.Loupe size={18} /> Rechercher</button>
       </form>
 
       {erreur && <p className="message-erreur">{erreur}</p>}
@@ -66,8 +70,8 @@ export default function Journal() {
                 </tr>
               </thead>
               <tbody>
-                {donnees.results.map((entree) => (
-                  <tr key={entree.id}>
+                {donnees.results.map((entree, i, liste) => (
+                  <tr key={entree.id} {...apercu.ligne(entree, i, liste)}>
                     <td style={{ color: "var(--texte-faible)", whiteSpace: "nowrap" }}>
                       {new Date(entree.date).toLocaleString("fr-FR", {
                         day: "2-digit", month: "2-digit", year: "numeric",
@@ -98,14 +102,15 @@ export default function Journal() {
                 )}
               </tbody>
             </table>
+            {apercu.panneau}
           </div>
 
           <div className="ligne" style={{ gap: 12, justifyContent: "center" }}>
             <button type="button" className="bouton bouton-secondaire" disabled={!donnees.previous}
-              onClick={() => setPage((n) => n - 1)}>Précédent</button>
+              onClick={() => setPage((n) => n - 1)}><Icone.Precedent size={18} /> Précédent</button>
             <span className="etiquette">Page {page}</span>
             <button type="button" className="bouton bouton-secondaire" disabled={!donnees.next}
-              onClick={() => setPage((n) => n + 1)}>Suivant</button>
+              onClick={() => setPage((n) => n + 1)}>Suivant <Icone.Suivant size={16} /></button>
           </div>
         </>
       )}

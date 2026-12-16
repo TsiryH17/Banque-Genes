@@ -53,7 +53,8 @@ class ProduitViewSet(viewsets.ModelViewSet):
     permission_classes = [DroitsParRole]
     roles_lecture = [r.value for r in Role]
     roles_ecriture = [Role.COMMERCIAL]
-    filterset_fields = ["categorie", "domaine", "publie", "precommande", "site_retrait"]
+    filterset_fields = ["categorie", "domaine", "publie", "precommande",
+                        "site_retrait", "accession__taxon__filiere"]
     search_fields = ["nom", "description", "accession__numero"]
     ordering_fields = ["nom", "prix"]
 
@@ -150,7 +151,8 @@ class BoutiqueViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = ProduitBoutiqueSerializer
     permission_classes = [AllowAny]
     authentication_classes = []
-    filterset_fields = ["categorie", "domaine", "precommande"]
+    filterset_fields = ["categorie", "domaine", "precommande",
+                        "accession__taxon__filiere"]
     search_fields = ["nom", "description"]
     ordering_fields = ["nom", "prix"]
 

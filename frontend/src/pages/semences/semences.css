@@ -1,0 +1,582 @@
+/* --- Espace semences -----------------------------------------------------
+   Styles propres à cet espace. Ils reprennent les variables du back office :
+   rien n'est codé en dur, pour que l'ensemble reste d'un seul tenant. */
+
+.semences-alerte {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 13px 16px;
+  border-radius: var(--coin-element);
+  background: var(--panneau);
+  border: 1px solid var(--trait);
+  border-left-width: 4px;
+  line-height: 1.45;
+}
+.semences-alerte-niveau {
+  font-family: var(--machine);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  font-weight: 700;
+}
+.alerte-critique { border-left-color: var(--corail); }
+.alerte-critique .semences-alerte-niveau {
+  background: var(--corail); color: var(--corail-encre);
+}
+.alerte-haute { border-left-color: var(--ambre); }
+.alerte-haute .semences-alerte-niveau {
+  background: var(--ambre); color: var(--ambre-encre);
+}
+.alerte-vigilance { border-left-color: var(--trait-fort, var(--trait)); }
+.alerte-vigilance .semences-alerte-niveau {
+  background: var(--panneau-doux); color: var(--texte-doux);
+}
+
+.semences-chiffres {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+}
+.semences-chiffre {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 16px;
+  border-radius: var(--coin-element);
+  background: var(--panneau);
+  border: 1px solid var(--trait);
+  text-decoration: none;
+  color: inherit;
+}
+.semences-chiffre.cliquable:hover { border-color: var(--ambre); }
+.semences-chiffre-valeur {
+  font-family: var(--titre);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--texte);
+}
+.semences-chiffre-unite { font-size: 15px; font-weight: 600; }
+.semences-chiffre-legende { font-size: 12.5px; color: var(--texte-faible); }
+
+/* --- Échelle de multiplication -------------------------------------------
+   Les rangs se lisent de haut en bas comme ils se cultivent : la pré-base en
+   premier, le produit livré en dernier. Le trait vertical dit que la récolte
+   d'un rang est la semence du suivant — c'est tout le raisonnement du module. */
+.echelle { display: flex; flex-direction: column; gap: 0; }
+.echelle-rang {
+  display: flex;
+  gap: 16px;
+  padding: 0 0 0 4px;
+}
+.echelle-trait {
+  flex: 0 0 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.echelle-puce {
+  width: 20px; height: 20px;
+  border-radius: 999px;
+  background: var(--ambre);
+  color: var(--ambre-encre);
+  font-family: var(--machine);
+  font-size: 10px;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  margin-top: 18px;
+}
+.echelle-rang.fait .echelle-puce { background: var(--menthe); color: var(--menthe-encre); }
+.echelle-rang.echec .echelle-puce { background: var(--corail); color: var(--corail-encre); }
+.echelle-ligne {
+  width: 2px;
+  flex: 1;
+  background: var(--trait);
+  min-height: 18px;
+}
+.echelle-rang:last-child .echelle-ligne { background: transparent; }
+.echelle-corps {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 10px;
+  padding: 16px;
+  border-radius: var(--coin-element);
+  background: var(--panneau);
+  border: 1px solid var(--trait);
+}
+.echelle-mesures {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  margin-top: 12px;
+}
+.echelle-mesure { display: flex; flex-direction: column; gap: 1px; }
+.echelle-mesure dt {
+  font-family: var(--machine);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--texte-discret);
+}
+.echelle-mesure dd { margin: 0; font-size: 16px; font-weight: 600; }
+
+/* --- Carte des parcelles -------------------------------------------------
+   Rendue en SVG, sans fond cartographique : la plateforme doit marcher quand
+   la liaison est coupée, et une tuile OpenStreetMap qui ne charge pas laisse
+   un rectangle gris plus trompeur qu'utile. Les positions relatives, elles,
+   suffisent à voir qu'un relevé est tombé loin de sa parcelle. */
+.carte-parcelles {
+  width: 100%;
+  /* Sans plafond, le viewBox étiré sur un grand écran donnait une carte de
+     700 px de haut, aux trois quarts vide : on ne voyait pas mieux, il
+     fallait seulement faire défiler davantage. */
+  max-height: 340px;
+  border-radius: var(--coin-element);
+  background: var(--panneau-doux);
+  border: 1px solid var(--trait);
+  display: block;
+}
+.carte-legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 12.5px;
+  color: var(--texte-faible);
+}
+.carte-legende span { display: inline-flex; align-items: center; gap: 6px; }
+.carte-puce { width: 10px; height: 10px; border-radius: 999px; }
+
+/* Grille de formulaire : deux colonnes dès qu'il y a la place, une seule sur
+   téléphone. Les écrans de saisie de cet espace servent aussi sur le terrain. */
+.grille-formulaire {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+}
+
+
+/* ========================================================================
+   Hiérarchie des écrans
+   ------------------------------------------------------------------------
+   Première version : six grands chiffres de même taille, trois écrits en
+   rouge, sous un bandeau rouge. Tout parlait au même volume, donc rien ne
+   ressortait, et il fallait lire les six pour savoir lequel comptait.
+
+   Trois règles tiennent la reprise :
+
+     1. Un écran répond à UNE question. Le reste est du détail, rangé
+        derrière un dépliant qu'on ouvre si on en a besoin.
+     2. Le rouge est réservé au problème lui-même — une seule chose rouge
+        par écran. Les chiffres restent à l'encre normale.
+     3. Ce qui est secondaire est écrit plus petit. Pas gris sur gris :
+        plus petit.
+   ======================================================================== */
+
+/* --- La réponse : une phrase et une jauge -------------------------------- */
+.reponse {
+  padding: 22px 24px;
+  border-radius: var(--coin-element);
+  background: var(--panneau);
+  border: 1px solid var(--trait);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+/* Une seule arête colorée, pas tout le cadre : le cadre entier en rouge
+   ajoutait une quatrième chose rouge sur un écran qui en comptait déjà
+   trois, et plus rien ne se détachait. */
+.reponse.menace { border-left: 4px solid var(--corail); }
+.reponse.tenue { border-left: 4px solid var(--menthe); }
+
+.reponse-chiffre {
+  font-family: var(--titre);
+  font-size: clamp(30px, 3.6vw, 44px);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+}
+.reponse-chiffre .sur {
+  color: var(--texte-faible);
+  font-weight: 600;
+  font-size: 0.56em;
+}
+.reponse-detail { font-size: 15px; color: var(--texte-doux); line-height: 1.55; margin: 0; }
+
+.jauge {
+  height: 13px;
+  border-radius: 999px;
+  background: var(--panneau-doux);
+  border: 1px solid var(--trait);
+  overflow: hidden;
+}
+.jauge-part { height: 100%; border-radius: 999px; }
+.jauge-reperes {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--machine);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--texte-discret);
+  text-transform: uppercase;
+}
+
+/* --- Dépliant : le détail qu'on ouvre si on en a besoin ------------------ */
+.depliant {
+  border-radius: var(--coin-element);
+  background: var(--panneau);
+  border: 1px solid var(--trait);
+}
+.depliant > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--texte-doux);
+  border-radius: var(--coin-element);
+}
+.depliant > summary::-webkit-details-marker { display: none; }
+.depliant > summary:hover { color: var(--texte); background: var(--panneau-doux); }
+.depliant > summary::before {
+  content: "";
+  width: 7px; height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+  flex-shrink: 0;
+  margin-left: 3px;
+}
+.depliant[open] > summary::before { transform: rotate(45deg); margin-left: 0; }
+.depliant[open] > summary { border-radius: var(--coin-element) var(--coin-element) 0 0; }
+.depliant-corps { padding: 4px 18px 18px; }
+
+/* --- Chiffres secondaires ------------------------------------------------
+   Une ligne de valeurs étiquetées, pas des tuiles : des tuiles donnent à
+   chaque chiffre le poids d'un titre. */
+.mesures {
+  display: grid;
+  gap: 16px 26px;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+}
+.mesure-ligne { display: flex; flex-direction: column; gap: 2px; }
+.mesure-ligne dt,
+.mesure-ligne .intitule {
+  font-family: var(--machine);
+  font-size: 9.5px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--texte-discret);
+}
+.mesure-ligne dd,
+.mesure-ligne .valeur {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--texte);
+}
+
+/* --- Groupes de compteurs ------------------------------------------------ */
+.groupe-compteurs { display: flex; flex-direction: column; gap: 10px; }
+.groupe-titre {
+  font-family: var(--machine);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--texte-discret);
+}
+.compteurs {
+  display: grid;
+  gap: 10px;
+  /* auto-fill et non auto-fit : auto-fit étire les dernières cartes sur
+     toute la largeur restante, et « 1 plan en cours » occupait alors un
+     bandeau de 600 px pour deux mots. */
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+}
+.compteur {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  padding: 13px 16px;
+  border-radius: var(--coin-element);
+  background: var(--panneau);
+  border: 1px solid var(--trait);
+  text-decoration: none;
+  color: inherit;
+}
+.compteur:hover { border-color: var(--ambre); }
+.compteur-valeur {
+  font-family: var(--titre);
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--texte);
+  flex-shrink: 0;
+}
+.compteur.signale .compteur-valeur { color: var(--corail); }
+.compteur-legende { font-size: 12.5px; color: var(--texte-faible); line-height: 1.35; }
+
+/* ---------------------------------------------------------------------------
+   Carte de terrain (Leaflet)
+   Leaflet apporte ses propres styles clairs ; tout ce qui suit les ramène
+   dans le thème de l'application, sombre comme clair.
+   --------------------------------------------------------------------------- */
+
+.carte-terrain { display: grid; gap: 10px; }
+
+.carte-barre {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap;
+}
+
+.carte-fonds { display: inline-flex; gap: 4px; }
+
+.carte-fond {
+  border: 1px solid var(--trait); background: transparent;
+  color: var(--texte-faible); font: inherit; font-size: 0.82rem;
+  padding: 5px 12px; border-radius: 999px; cursor: pointer;
+}
+.carte-fond:hover { color: var(--texte); border-color: var(--texte-faible); }
+.carte-fond.actif {
+  background: var(--menthe-fond); border-color: var(--menthe); color: var(--menthe);
+}
+
+.carte-recadrer {
+  border: 1px solid var(--trait); background: transparent; color: var(--texte-faible);
+  font: inherit; font-size: 0.82rem; padding: 5px 12px; border-radius: 999px;
+  cursor: pointer;
+}
+.carte-recadrer:hover { color: var(--texte); border-color: var(--texte-faible); }
+
+/* La double classe l'emporte sur le fond gris clair que leaflet.css pose sur
+   .leaflet-container, lequel est chargé après nos styles. */
+.carte-leaflet,
+.carte-leaflet.leaflet-container {
+  width: 100%; border-radius: 10px; overflow: hidden;
+  border: 1px solid var(--trait);
+  background: var(--panneau-doux, var(--panneau));
+  font: inherit;
+}
+
+/* Pastilles et trait de la légende. */
+.carte-legende i {
+  width: 10px; height: 10px; border-radius: 999px; flex: none;
+  display: inline-block;
+}
+.carte-legende i.trait {
+  width: 18px; height: 0; border-radius: 0;
+  border-top: 1px dashed var(--texte-faible);
+}
+
+/* Repères. Une pastille pleine pour une parcelle, la même avec un nombre
+   dedans pour un groupe de parcelles d'une même commune. */
+.carte-pastille span {
+  display: grid; place-items: center; width: 100%; height: 100%;
+  background: var(--teinte); border-radius: 50%;
+  border: 2px solid rgba(0, 0, 0, 0.45);
+  color: #10231a; font-weight: 700; font-size: 0.78rem;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+.carte-note {
+  margin: 0; font-size: 0.85rem; color: var(--ambre);
+  border-left: 2px solid var(--ambre); padding-left: 10px;
+}
+
+.carte-aide { margin: 0; font-size: 0.8rem; color: var(--texte-discret); }
+
+/* Curseur de temps. */
+.carte-temps {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  font-size: 0.85rem; color: var(--texte-faible);
+}
+.carte-temps input[type="range"] { flex: 1 1 220px; min-width: 160px; accent-color: var(--menthe); }
+.carte-temps strong { color: var(--texte); font-weight: 600; }
+.carte-temps-compte { color: var(--texte-discret); }
+
+/* Les commandes et l'attribution de Leaflet, au thème de l'application.
+   leaflet.css est chargé après nos styles et vise .leaflet-container
+   .leaflet-control-attribution : il faut un sélecteur d'un cran plus précis
+   pour reprendre la main, plutôt qu'un !important qui bloquerait la suite. */
+.carte-terrain .carte-leaflet .leaflet-control-zoom a,
+.carte-terrain .carte-leaflet .leaflet-control-attribution {
+  background: var(--panneau); color: var(--texte-faible);
+  border-color: var(--trait);
+}
+.carte-terrain .carte-leaflet .leaflet-control-zoom a:hover { background: var(--panneau-doux, var(--panneau)); color: var(--texte); }
+.carte-terrain .carte-leaflet .leaflet-control-attribution a { color: var(--texte-faible); }
+.carte-terrain .carte-leaflet .leaflet-control-scale-line {
+  background: rgba(0, 0, 0, 0.35); color: var(--texte-faible);
+  border-color: var(--texte-faible);
+}
+.carte-terrain .carte-leaflet .leaflet-tooltip {
+  background: var(--panneau); color: var(--texte);
+  border: 1px solid var(--trait); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  font-size: 0.82rem; line-height: 1.45;
+}
+.carte-terrain .carte-leaflet .leaflet-tooltip-top::before { border-top-color: var(--trait); }
+.carte-leaflet .leaflet-container { background: var(--panneau-doux, var(--panneau)); }
+
+@media (max-width: 760px) {
+  .carte-barre { gap: 8px; }
+  .carte-fond, .carte-recadrer { padding: 5px 10px; font-size: 0.78rem; }
+}
+
+.carte-legende i.trait.zone { border-top: 1px solid #8aa08f; }
+
+/* Rangs du plan : un geste visible, le reste dans « ⋯ ». */
+.echelle { list-style: none; margin: 0; padding: 0; }
+.echelle-tete { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.echelle-titre { font-size: 16px; }
+.echelle-corps { padding: 18px 18px 16px; border-radius: 16px; margin-bottom: 12px; }
+.echelle-puce { width: 26px; height: 26px; font-size: 12px; margin-top: 18px; font-family: var(--corps); }
+.echelle-trait { flex-basis: 28px; }
+.rang-actions {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--trait);
+}
+.rang-attente { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: var(--texte-faible); }
+.rang-incidents {
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px;
+  border-radius: 999px; background: var(--corail-fond); color: var(--corail-clair);
+  font-size: 13px; font-weight: 650; text-decoration: none;
+}
+.rang-incidents:hover { color: var(--texte); }
+
+/* ---------------------------------------------------------------------------
+   Annotations et légende posées sur la carte.
+   Les étiquettes doivent rester lisibles sur l'imagerie satellite comme sur
+   le fond sombre : un pavé presque opaque, un liseré, et pour les problèmes
+   un filet corail à gauche — la même grammaire que les cartes de l'écran
+   Campagne.
+   --------------------------------------------------------------------------- */
+.carte-terrain .leaflet-tooltip.carte-annotation {
+  display: flex; flex-direction: column; gap: 1px;
+  padding: 4px 8px; border-radius: 7px;
+  background: rgba(13, 20, 16, 0.88); color: var(--texte);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  font-size: 12px; line-height: 1.3; white-space: nowrap;
+}
+.carte-terrain .leaflet-tooltip.carte-annotation::before { display: none; }
+.carte-terrain .leaflet-tooltip.carte-annotation strong { font-size: 12.5px; font-weight: 700; }
+.carte-terrain .leaflet-tooltip.carte-annotation span { color: var(--texte-attenue); }
+.carte-terrain .leaflet-tooltip.carte-annotation.alerte { border-left: 3px solid var(--corail); }
+.carte-terrain .leaflet-tooltip.carte-annotation.alerte .motif { color: var(--corail-clair); font-weight: 600; }
+.carte-terrain .leaflet-tooltip.carte-cote {
+  padding: 1px 6px; border-radius: 999px; border-left-width: 1px;
+  border-color: var(--corail); color: var(--corail-clair); font-weight: 700;
+}
+
+/* Noms de région : du texte seul, détouré pour se lire sur l'image. */
+.carte-terrain .leaflet-tooltip.carte-region {
+  background: transparent; border: 0; box-shadow: none; padding: 0;
+  color: rgba(242, 245, 240, 0.82); font-size: 10.5px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
+  text-shadow: 0 0 3px rgba(0, 0, 0, 0.95), 0 0 8px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+}
+.carte-terrain .leaflet-tooltip.carte-region::before { display: none; }
+
+/* Légende flottante, en haut à droite. */
+.carte-legende-boite { margin: 10px 10px 0 0 !important; }
+.carte-legende-flottante {
+  width: 288px; max-width: calc(100vw - 80px);
+  background: rgba(13, 20, 16, 0.92); color: var(--texte);
+  border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.5);
+  font-family: var(--corps); font-size: 12.5px; overflow: hidden;
+}
+.carte-legende-flottante.fermee { width: auto; }
+.carte-legende-tete {
+  width: 100%; display: flex; align-items: center; gap: 8px;
+  padding: 9px 12px; border: 0; background: transparent; color: var(--texte);
+  font: inherit; font-weight: 700; cursor: pointer; text-align: left;
+}
+.carte-legende-resume { flex: 1; font-weight: 500; color: var(--texte-faible); white-space: nowrap; }
+.carte-legende-resume em { font-style: normal; color: var(--corail-clair); font-weight: 650; }
+.carte-legende-chevron { font-size: 16px; color: var(--texte-faible); width: 14px; text-align: center; }
+.carte-legende-corps {
+  padding: 2px 12px 12px; border-top: 1px solid rgba(255, 255, 255, 0.08);
+  max-height: 340px; overflow-y: auto;
+}
+.carte-legende-titre {
+  margin: 10px 0 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--texte-discret);
+}
+.carte-legende-ligne { display: flex; align-items: center; gap: 9px; padding: 3px 0; line-height: 1.3; }
+.carte-legende-ligne.grise { opacity: 0.5; }
+.carte-legende-ligne small { color: var(--texte-faible); }
+.carte-legende-signe { flex: 0 0 26px; display: flex; justify-content: center; }
+.carte-legende-signe i { display: inline-block; }
+.carte-legende-signe .rond { width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgba(0, 0, 0, 0.45); }
+.carte-legende-signe .rond.nombre {
+  width: 20px; height: 20px; display: grid; place-items: center;
+  font-style: normal; font-size: 11px; font-weight: 700; color: #10231a;
+}
+.carte-legende-signe .point { width: 8px; height: 8px; border-radius: 50%; }
+.carte-legende-signe .trait-corail { width: 24px; border-top: 2px dashed var(--corail); }
+.carte-legende-signe .carre {
+  width: 16px; height: 12px; border: 2px solid var(--menthe); background: rgba(94, 234, 168, 0.18);
+}
+.carte-legende-signe .cercle { width: 16px; height: 16px; border-radius: 50%; border: 1px dashed var(--corail); }
+.carte-legende-signe .trait-blanc { width: 24px; border-top: 1px dashed rgba(232, 238, 233, 0.8); }
+.carte-legende-signe .trait-zone { width: 24px; border-top: 2px solid #8aa08f; }
+.carte-legende-signe .trait-pointille { width: 24px; border-top: 2px dotted var(--corail); }
+.carte-legende-invite {
+  margin: 10px 0 0; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 12px; line-height: 1.4; color: var(--texte-faible);
+}
+
+/* ---------------------------------------------------------------------------
+   Tracé d'un terrain sur la carte.
+   --------------------------------------------------------------------------- */
+/* Leaflet empile ses calques jusqu'au niveau 1000 (tuiles 200, tracés 400,
+   commandes 800 et plus). Sans contexte d'empilement à elle, la carte les
+   faisait concourir avec toute la page : elle passait par-dessus le tiroir
+   du formulaire et le menu sur téléphone. `isolation` les enferme dans le
+   cadre de la carte. */
+.carte-cadre { position: relative; isolation: isolate; z-index: 0; }
+.carte-leaflet.en-trace, .carte-leaflet.en-trace .leaflet-interactive { cursor: crosshair; }
+.carte-fond:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.trace-sommet {
+  background: #ffffff; border: 2px solid var(--ambre); border-radius: 4px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6); cursor: grab;
+}
+.trace-sommet.premier { border-radius: 50%; border-color: var(--menthe); border-width: 3px; cursor: pointer; }
+
+.trace-barre {
+  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 1000;
+  width: min(760px, calc(100% - 24px));
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  padding: 12px 14px; border-radius: 14px;
+  background: rgba(13, 20, 16, 0.94); border: 1px solid var(--ambre);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+}
+.trace-barre-texte { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 3px; font-size: 13.5px; }
+.trace-barre-texte strong { font-size: 14.5px; }
+.trace-barre-texte span { color: var(--texte-attenue); }
+.trace-avertissement { color: var(--ambre-clair) !important; font-weight: 600; }
+.trace-barre-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.trace-barre-actions .bouton { height: 36px; font-size: 13px; padding: 0 12px; }
+
+.carte-terrain .leaflet-tooltip.carte-annotation .dispo { font-weight: 650; }
+.zone-detectee {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 10px 12px; border-radius: 10px; background: var(--panneau-doux);
+  border: 1px solid var(--trait-fort); font-size: 14px;
+}
+.zone-detectee > span { flex: 1; min-width: 200px; }
+.zone-detectee svg { color: var(--menthe); flex: none; }
+.bandeau-succes { background: var(--menthe-fond); color: var(--menthe); }
+.bandeau-succes > span { color: var(--texte-doux); }

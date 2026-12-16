@@ -24,7 +24,7 @@ def prevenir_administrateurs(demandeur):
         corps += f"\nMessage :\n{demandeur.message_demande}\n"
     corps += ("\nAucun accès n'est ouvert pour l'instant. Rendez-vous dans "
               "l'écran « Comptes » pour décider du rôle et du périmètre, ou "
-              "pour refuser.\n\n— Banque de gènes du FOFIFA")
+              "pour refuser.\n\n— Semences FOFIFA")
 
     for administrateur in _administrateurs():
         envoyer_courriel(administrateur.email,
@@ -34,12 +34,12 @@ def prevenir_administrateurs(demandeur):
 def acces_ouvert(demandeur):
     envoyer_courriel(
         demandeur.email,
-        "Votre accès à la banque de gènes est ouvert",
+        "Votre accès au service des semences est ouvert",
         f"Bonjour {demandeur.first_name},\n\n"
         f"Votre accès est ouvert, avec le rôle « {demandeur.get_role_display()} ».\n"
         f"Connectez-vous avec l'identifiant « {demandeur.username} » et le mot de "
         "passe que vous avez choisi en déposant votre demande.\n\n"
-        "— Banque de gènes du FOFIFA")
+        "— Semences FOFIFA")
 
 
 def acces_refuse(demandeur, motif):
@@ -50,4 +50,4 @@ def acces_refuse(demandeur, motif):
         f"Votre demande d'accès n'a pas été retenue.\n\nMotif : {motif}\n\n"
         "Si cette décision vous paraît fondée sur un malentendu, "
         "rapprochez-vous de votre responsable.\n\n"
-        "— Banque de gènes du FOFIFA")
+        "— Semences FOFIFA")

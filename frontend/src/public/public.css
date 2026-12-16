@@ -482,3 +482,71 @@ a.site-bouton.vide, a.site-bouton.vide:hover { color: var(--encre-texte); }
 .catalogue-ligne:hover { background: var(--surface-douce); }
 .catalogue-ligne .code a { color: var(--encre-texte); text-decoration: none; }
 .catalogue-ligne:hover .code a { color: var(--ambre-clair); }
+
+
+/* --- Barre de domaines ---------------------------------------------------
+   Le rayon où l'on se trouve : quatre domaines plus « tous ». Sur téléphone,
+   la barre défile horizontalement au doigt plutôt que de se replier en deux
+   rangs, ce qui garderait les commandes au même endroit d'un écran à l'autre.
+   Les points de couleur ne portent aucune information à eux seuls : le nom du
+   domaine est toujours écrit, et l'état sélectionné passe par aria-pressed,
+   le fond et la graisse. */
+.site-barre-domaines {
+  border-top: 1px solid var(--bordure);
+  border-bottom: 1px solid var(--bordure);
+  background: var(--surface);
+}
+.site-barre-domaines-interieur {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 10px 32px;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.site-domaine {
+  flex: 0 0 auto;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--bordure-active);
+  background: var(--surface-douce);
+  color: var(--encre-texte);
+  font: inherit;
+  font-size: 14.5px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+}
+.site-domaine:hover { background: var(--surface-active); }
+.site-domaine.actif {
+  background: var(--contraste);
+  border-color: var(--contraste);
+  color: var(--sur-contraste);
+  font-weight: 700;
+}
+.site-domaine-point {
+  width: 9px; height: 9px; border-radius: 999px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .site-barre-domaines-interieur { padding: 9px 16px; }
+}
+
+
+/* --- Pastilles dans le site public --------------------------------------
+   Les classes « pastille » viennent du back office, dont les couleurs sont
+   figées en sombre : `--panneau-doux` et `--texte-faible` n'existent pas ici.
+   Posée telle quelle, « Non disponible » restait une puce sombre sur une page
+   claire. Elles sont donc redéfinies avec les variables du site, qui suivent
+   le thème. */
+.site .pastille-neutre {
+  background: var(--surface-active);
+  color: var(--encre-faible);
+}
+.site .pastille-menthe { background: var(--menthe-fond); color: var(--menthe); }
+.site .pastille-ambre { background: var(--ambre-fond); color: var(--ambre); }

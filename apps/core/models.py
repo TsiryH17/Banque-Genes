@@ -5,7 +5,7 @@ from django.db import models
 
 
 class Domaine(models.TextChoices):
-    """Domaines de recherche du FOFIFA couverts par la banque de gènes."""
+    """Domaines de recherche du FOFIFA couverts par la collection de semences."""
     VEGETAL = "VEGETAL", "Végétal — cultures"
     FORESTIER = "FORESTIER", "Forestier"
     ANIMAL = "ANIMAL", "Animal — élevage"

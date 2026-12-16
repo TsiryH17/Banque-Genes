@@ -48,7 +48,7 @@ def etiquette_accession(accession, lots=(), copies=1):
 
         feuille.setFillColor(GRIS)
         feuille.setFont("Helvetica", 6)
-        feuille.drawString(7 * mm, HAUTEUR - 11 * mm, "FOFIFA — BANQUE DE GÈNES")
+        feuille.drawString(7 * mm, HAUTEUR - 11 * mm, "FOFIFA — SEMENCES")
 
         feuille.setFillColor(VERT)
         feuille.setFont("Courier-Bold", 16)

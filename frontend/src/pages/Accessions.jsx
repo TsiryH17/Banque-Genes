@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import * as Icone from "../composants/Icones.jsx";
 import { useApi } from "../composants/useApi.js";
+import { useApercu } from "../composants/Page.jsx";
+import { decrireAccession } from "../composants/apercus.jsx";
 
 const DOMAINES = [
   ["", "Tous les domaines"],
@@ -12,6 +14,8 @@ const DOMAINES = [
 ];
 
 export default function Accessions() {
+  const apercu = useApercu({ chemin: (a) => `/accessions/${a.id}/`, decrire: decrireAccession,
+                             libelle: "Voir l'accession" });
   const [recherche, setRecherche] = useState("");
   const [saisie, setSaisie] = useState("");
   const [domaine, setDomaine] = useState("");
@@ -31,12 +35,12 @@ export default function Accessions() {
     <div className="pile" style={{ gap: 20 }}>
       <div className="ligne" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 14 }}>
         <div className="pile" style={{ gap: 4 }}>
-          <h1 style={{ fontSize: 36 }}>Accessions</h1>
+          <h1>Accessions</h1>
           <span className="etiquette">
             {donnees ? `${donnees.count} enregistrement(s)` : "…"}
           </span>
         </div>
-        <Link to="/admin/accessions/nouvelle" className="bouton">+ Nouvelle accession</Link>
+        <Link to="/admin/accessions/nouvelle" className="bouton"><Icone.Ajouter size={18} /> Nouvelle accession</Link>
       </div>
 
       <form className="panneau ligne" style={{ gap: 12, flexWrap: "wrap", padding: 16 }} onSubmit={chercher}>
@@ -59,7 +63,7 @@ export default function Accessions() {
             <option key={valeur} value={valeur}>{libelle}</option>
           ))}
         </select>
-        <button type="submit" className="bouton">Rechercher</button>
+        <button type="submit" className="bouton"><Icone.Loupe size={18} /> Rechercher</button>
       </form>
 
       {erreur && <p className="message-erreur">{erreur}</p>}
@@ -76,8 +80,8 @@ export default function Accessions() {
                 </tr>
               </thead>
               <tbody>
-                {donnees.results.map((accession) => (
-                  <tr key={accession.id}>
+                {donnees.results.map((accession, i, liste) => (
+                  <tr key={accession.id} {...apercu.ligne(accession, i, liste)}>
                     <td>
                       <Link to={`/admin/accessions/${accession.id}`} className="code" style={{ fontWeight: 600 }}>
                         {accession.numero}
@@ -110,17 +114,18 @@ export default function Accessions() {
                 )}
               </tbody>
             </table>
+            {apercu.panneau}
           </div>
 
           <div className="ligne" style={{ gap: 12, justifyContent: "center" }}>
             <button type="button" className="bouton bouton-secondaire"
               disabled={!donnees.previous} onClick={() => setPage((n) => n - 1)}>
-              Précédent
+              <Icone.Precedent size={18} /> Précédent
             </button>
             <span className="etiquette">Page {page}</span>
             <button type="button" className="bouton bouton-secondaire"
               disabled={!donnees.next} onClick={() => setPage((n) => n + 1)}>
-              Suivant
+              Suivant <Icone.Suivant size={16} />
             </button>
           </div>
         </>

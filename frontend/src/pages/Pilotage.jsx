@@ -1,184 +1,123 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../api/Authentification.jsx";
 import * as Icone from "../composants/Icones.jsx";
+import { EnTetePage, MenuActions, Vide } from "../composants/Page.jsx";
 import { useApi } from "../composants/useApi.js";
-import "./pilotage.css";
 
-const COULEURS_DOMAINE = {
-  VEGETAL: "var(--menthe)",
-  FORESTIER: "var(--ambre)",
-  ANIMAL: "var(--violet)",
-  AQUACOLE: "var(--corail)",
-};
+/* Tableau de bord de l'espace Ressources.
+
+   Version précédente : un bandeau ambre, un encart « Ma semaine », une tuile
+   rouge, quatre vignettes, un tableau et un graphique. Les huit lots sous le
+   seuil de germination y apparaissaient quatre fois — dans le bandeau, dans
+   « Ma semaine », dans la tuile rouge et dans le tableau. Quatre fois la même
+   nouvelle, c'est trois fois de trop pour savoir quoi faire.
+
+   Ici : ce qui attend un geste, en une liste où chaque ligne mène à sa page ;
+   puis quatre repères chiffrés. Le détail des lots et la répartition par
+   collection vivent sur leurs pages (Viabilité, Statistiques). */
 
 function aujourdhui() {
-  return new Date().toLocaleDateString("fr-FR", {
+  const texte = new Date().toLocaleDateString("fr-FR", {
     weekday: "long", day: "numeric", month: "long", year: "numeric",
   });
-}
-
-/* Ce qui demande une action cette semaine. Même source que le courriel du
-   lundi : l'écran et le message ne doivent jamais se contredire. */
-function MaSemaine() {
-  const { donnees } = useApi("/mes-alertes/");
-  if (!donnees || !donnees.total) return null;
-
-  const points = [
-    { n: donnees.lots_bloques.length, libelle: "lot(s) bloqué(s), sans régénération lancée",
-      vers: "/admin/viabilite", teinte: "var(--corail-clair)" },
-    { n: donnees.regenerations_en_retard.length, libelle: "régénération(s) en retard",
-      vers: "/admin/regenerations", teinte: "var(--ambre-clair)" },
-    { n: donnees.lots_a_tester.length, libelle: "lot(s) à tester",
-      vers: "/admin/stocks", teinte: "var(--menthe)" },
-  ].filter((point) => point.n > 0);
-
-  return (
-    <section className="panneau" style={{ gridColumn: "span 12", padding: 18 }}>
-      <div className="ligne" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
-        <h2 style={{ margin: 0, fontSize: 20 }}>Ma semaine</h2>
-        <span className="etiquette">envoyé aussi par courriel le lundi</span>
-      </div>
-      <div className="ligne" style={{ gap: 10, flexWrap: "wrap", marginTop: 14 }}>
-        {points.map((point) => (
-          <Link key={point.vers} to={point.vers} className="point-semaine">
-            <strong style={{ color: point.teinte }}>{point.n}</strong>
-            <span>{point.libelle}</span>
-          </Link>
-        ))}
-      </div>
-    </section>
-  );
+  return texte.charAt(0).toUpperCase() + texte.slice(1);
 }
 
 export default function Pilotage() {
   const { utilisateur, peut } = useAuth();
   const { donnees, chargement, erreur } = useApi("/tableau-de-bord/");
+  const { donnees: semaine } = useApi("/mes-alertes/");
 
   if (chargement) return <p className="chargement">Chargement du tableau de bord…</p>;
   if (erreur) return <p className="message-erreur">{erreur}</p>;
 
-  const total = donnees.par_domaine.reduce((somme, d) => somme + d.accessions, 0) || 1;
   const prenom = (utilisateur?.first_name || utilisateur?.username || "").trim();
 
+  /* Même source que le courriel du lundi : l'écran et le message ne doivent
+     jamais se contredire. */
+  const taches = [
+    { n: semaine?.lots_bloques?.length ?? donnees.lots_bloques, niveau: "critique",
+      Icone: Icone.Viabilite, vers: "/admin/viabilite",
+      titre: (n) => `${n} lot${n > 1 ? "s" : ""} sous le seuil de ${donnees.seuil_germination} % de germination`,
+      detail: "Aucune régénération lancée pour l'instant" },
+    { n: semaine?.regenerations_en_retard?.length ?? 0, niveau: "haute",
+      Icone: Icone.Regeneration, vers: "/admin/regenerations",
+      titre: (n) => `${n} régénération${n > 1 ? "s" : ""} en retard`,
+      detail: "La date de récolte prévue est dépassée" },
+    { n: semaine?.lots_a_tester?.length ?? 0, niveau: "",
+      Icone: Icone.Verifier, vers: "/admin/semences/stocks",
+      titre: (n) => `${n} lot${n > 1 ? "s" : ""} à tester`,
+      detail: "Dernier test de germination trop ancien" },
+  ].filter((tache) => tache.n > 0);
+
   return (
-    <div className="grille">
-      <section className="bandeau-accueil" style={{ gridColumn: "span 8" }}>
-        <div className="pile" style={{ gap: 8 }}>
-          <span className="etiquette" style={{ color: "var(--ambre-encre)" }}>{aujourdhui()}</span>
-          <h1>Bonjour {prenom}.</h1>
-          <p style={{ margin: 0, fontSize: 17, maxWidth: 560 }}>
-            {donnees.lots_bloques > 0
-              ? `${donnees.lots_bloques} lots sont passés sous le seuil de ${donnees.seuil_germination} % de germination.`
-              : "Aucun lot sous le seuil de viabilité aujourd'hui."}
-          </p>
-        </div>
-        <div className="ligne" style={{ gap: 10, flexWrap: "wrap" }}>
-          {peut("modifierAccession") && (
-            <Link to="/admin/accessions/nouvelle" className="bouton" style={{ background: "var(--ambre-encre)", color: "var(--ambre-clair)" }}>
-              + Nouvelle accession
-            </Link>
-          )}
-          {peut("importer") && (
-            <Link to="/admin/imports" className="bouton bouton-secondaire" style={{ borderColor: "#a96a14", color: "var(--ambre-encre)" }}>
-              Importer un Excel
-            </Link>
-          )}
-        </div>
-      </section>
-
-      <MaSemaine />
-
-      <Link to="/admin/viabilite" className="carte-alerte" style={{ gridColumn: "span 4" }}>
-        <span className="ligne" style={{ gap: 8, color: "var(--corail-clair)" }}>
-          <Icone.Alerte width={20} height={20} />
-          <span className="etiquette" style={{ color: "var(--corail-clair)" }}>Alerte viabilité</span>
-        </span>
-        <span className="carte-alerte-chiffre">{donnees.lots_bloques}</span>
-        <span style={{ fontSize: 15, lineHeight: 1.45 }}>
-          lots sous le seuil de {donnees.seuil_germination} %.
-          <br />
-          <strong style={{ color: "var(--corail-clair)" }}>Ouvrir la liste →</strong>
-        </span>
-      </Link>
-
-      <Vignette titre="Accessions" valeur={donnees.accessions} note={`${donnees.accessions_publiees} publiées`} />
-      <Vignette titre="Lots en stock" valeur={donnees.lots} note={`sur ${donnees.sites} site(s)`} />
-      <Vignette titre="Régénérations" valeur={donnees.regenerations_en_cours} note="en cours" />
-      <Vignette
-        titre="Stock commercial"
-        valeur={Number(donnees.stock_commercial).toLocaleString("fr-FR")}
-        note="toutes unités confondues"
-        accent="var(--ambre)"
+    <div className="pile" style={{ gap: 30 }}>
+      <EnTetePage
+        titre={`Bonjour ${prenom}`}
+        description={aujourdhui()}
+        actions={(
+          <>
+            {peut("modifierAccession") && (
+              <Link to="/admin/accessions/nouvelle" className="bouton">
+                <Icone.Ajouter size={18} /> Nouvelle accession
+              </Link>
+            )}
+            <MenuActions actions={[
+              peut("importer") && { libelle: "Importer un fichier Excel", Icone: Icone.Import,
+                                    vers: "/admin/imports" },
+              { libelle: "Scanner une étiquette", Icone: Icone.Scanner, vers: "/admin/scanner" },
+              { libelle: "Voir les statistiques", Icone: Icone.Statistiques,
+                vers: "/admin/statistiques" },
+            ]} />
+          </>
+        )}
       />
 
-      <section className="panneau" style={{ gridColumn: "span 7" }}>
-        <div className="ligne" style={{ justifyContent: "space-between", marginBottom: 16 }}>
-          <h2>Lots à régénérer</h2>
-          <Link to="/admin/viabilite" style={{ fontSize: 14, fontWeight: 600 }}>Tout voir →</Link>
-        </div>
-        {donnees.alertes.length === 0 ? (
-          <p style={{ color: "var(--texte-faible)", margin: 0 }}>Aucun lot en alerte.</p>
+      <section className="pile" style={{ gap: 12 }} aria-label="À faire">
+        <h2>À faire cette semaine</h2>
+        {taches.length === 0 ? (
+          <Vide Icone={Icone.Terminer} titre="Rien en attente"
+                texte="Aucun lot sous le seuil, aucune régénération en retard." />
         ) : (
-          <table className="tableau">
-            <thead>
-              <tr>
-                <th>Accession</th><th>Lot</th><th>Usage</th><th>Germination</th><th>Quantité</th>
-              </tr>
-            </thead>
-            <tbody>
-              {donnees.alertes.slice(0, 6).map((lot) => (
-                <tr key={lot.id}>
-                  <td><Link to={`/admin/accessions/${lot.accession}`} className="code">{lot.accession_numero}</Link></td>
-                  <td className="code">{lot.code}</td>
-                  <td>{lot.usage_libelle}</td>
-                  <td style={{ color: "var(--corail-clair)", fontWeight: 700 }}>
-                    {lot.dernier_taux != null ? `${lot.dernier_taux} %` : "—"}
-                  </td>
-                  <td>{Number(lot.quantite).toLocaleString("fr-FR")} {lot.unite_libelle}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="taches">
+            {taches.map((tache) => (
+              <Link key={tache.vers} to={tache.vers} className={`tache ${tache.niveau}`}>
+                <span className="tache-icone"><tache.Icone size={20} /></span>
+                <span className="tache-texte">
+                  <strong>{tache.titre(tache.n)}</strong>
+                  <span>{tache.detail}</span>
+                </span>
+                <Icone.Suivant size={18} className="tache-fleche" />
+              </Link>
+            ))}
+          </div>
         )}
+        <span className="etiquette">Cette liste vous est aussi envoyée par courriel chaque lundi.</span>
       </section>
 
-      <section className="panneau" style={{ gridColumn: "span 5" }}>
-        <h2 style={{ marginBottom: 18 }}>Les collections</h2>
-        <div className="barre-domaines" aria-hidden="true">
-          {donnees.par_domaine
-            .filter((d) => d.accessions > 0)
-            .map((d) => (
-              <span
-                key={d.domaine}
-                style={{ flex: d.accessions, background: COULEURS_DOMAINE[d.domaine] }}
-              />
-            ))}
+      <section className="pile" style={{ gap: 12 }} aria-label="En bref">
+        <h2>En bref</h2>
+        <div className="reperes-cles">
+          <Repere valeur={donnees.accessions} legende={`accessions, dont ${donnees.accessions_publiees} publiées`}
+                  vers="/admin/accessions" Icone={Icone.Accession} />
+          <Repere valeur={donnees.lots} legende={`lots en stock sur ${donnees.sites} site${donnees.sites > 1 ? "s" : ""}`}
+                  vers="/admin/semences/stocks" Icone={Icone.Stock} />
+          <Repere valeur={donnees.regenerations_en_cours} legende="régénérations en cours"
+                  vers="/admin/regenerations" Icone={Icone.Regeneration} />
+          <Repere valeur={Number(donnees.stock_commercial).toLocaleString("fr-FR")}
+                  legende="unités en stock commercial" vers="/admin/produits" Icone={Icone.Produit} />
         </div>
-        <ul className="liste-domaines">
-          {donnees.par_domaine.map((d) => (
-            <li key={d.domaine}>
-              <span className="ligne" style={{ gap: 8 }}>
-                <span className="point" style={{ background: COULEURS_DOMAINE[d.domaine] }} />
-                {d.libelle}
-              </span>
-              <strong>
-                {d.accessions.toLocaleString("fr-FR")}
-                <small> · {Math.round((d.accessions / total) * 100)} %</small>
-              </strong>
-            </li>
-          ))}
-        </ul>
       </section>
     </div>
   );
 }
 
-function Vignette({ titre, valeur, note, accent }) {
+function Repere({ valeur, legende, vers, Icone: Dessin }) {
   return (
-    <div className="vignette" style={{ gridColumn: "span 3" }}>
-      <span className="etiquette">{titre}</span>
-      <span className="vignette-chiffre" style={accent ? { color: accent } : undefined}>{valeur}</span>
-      <span style={{ fontSize: 13, color: "var(--texte-faible)" }}>{note}</span>
-    </div>
+    <Link to={vers} className="repere-cle">
+      <span className="repere-cle-icone"><Dessin size={20} /></span>
+      <span className="repere-cle-valeur">{valeur ?? "—"}</span>
+      <span className="repere-cle-legende">{legende}</span>
+    </Link>
   );
 }

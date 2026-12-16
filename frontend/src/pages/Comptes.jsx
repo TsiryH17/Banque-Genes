@@ -3,6 +3,9 @@ import { api } from "../api/client.js";
 import { useAuth } from "../api/Authentification.jsx";
 import { Modale } from "./FormulaireAccession.jsx";
 import { useApi } from "../composants/useApi.js";
+import * as Icone from "../composants/Icones.jsx";
+import { MenuActions, ligneOuvrante, useApercu } from "../composants/Page.jsx";
+import { decrireCompte } from "../composants/apercus.jsx";
 
 const ROLES = [
   ["CURATEUR", "Gestionnaire de collection",
@@ -31,6 +34,10 @@ export default function Comptes() {
     useApi("/utilisateurs/", { search: recherche, page_size: 100 });
   const { donnees: attente, recharger: rechargerAttente } =
     useApi("/utilisateurs/", { en_attente: 1, page_size: 100 });
+  const apercu = useApercu({ libelle: "Voir le compte",
+    decrire: (compte) => decrireCompte(compte, {
+      peutModifier: true, modifier: () => setFormulaire(compte),
+      reinitialiser: () => reinitialiser(compte) }) });
 
   if (utilisateur?.role !== "ADMIN") {
     return (
@@ -66,7 +73,7 @@ export default function Comptes() {
   return (
     <div className="pile" style={{ gap: 20 }}>
       <div className="pile" style={{ gap: 4 }}>
-        <h1 style={{ fontSize: 36 }}>Comptes</h1>
+        <h1>Comptes</h1>
         <span className="etiquette">
           Qui a accès, et avec quels droits
         </span>
@@ -88,7 +95,8 @@ export default function Comptes() {
             </thead>
             <tbody>
               {attente.results.map((demande) => (
-                <tr key={demande.id}>
+                <tr key={demande.id}
+                    {...ligneOuvrante(() => setDecision(demande), `Examiner la demande de ${demande.nom_complet}`)}>
                   <td>
                     <div className="pile" style={{ gap: 2 }}>
                       <strong>{demande.nom_complet}</strong>
@@ -108,7 +116,7 @@ export default function Comptes() {
                     <div className="ligne" style={{ gap: 6, justifyContent: "flex-end" }}>
                       <button type="button" className="bouton"
                         style={{ height: 34, padding: "0 14px", fontSize: 13 }}
-                        onClick={() => setDecision(demande)}>Examiner</button>
+                        onClick={() => setDecision(demande)}><Icone.Voir size={18} /> Examiner</button>
                     </div>
                   </td>
                 </tr>
@@ -123,9 +131,9 @@ export default function Comptes() {
         <input type="search" className="champ" style={{ flex: "1 1 260px", width: "auto" }}
           placeholder="Nom, identifiant, courriel…" aria-label="Rechercher un compte"
           value={saisie} onChange={(e) => setSaisie(e.target.value)} />
-        <button type="submit" className="bouton bouton-secondaire">Rechercher</button>
+        <button type="submit" className="bouton bouton-secondaire"><Icone.Loupe size={18} /> Rechercher</button>
         <button type="button" className="bouton" onClick={() => setFormulaire({})}>
-          + Ouvrir un compte
+          <Icone.Ajouter size={18} /> Ouvrir un compte
         </button>
       </form>
 
@@ -145,8 +153,9 @@ export default function Comptes() {
               </tr>
             </thead>
             <tbody>
-              {donnees.results.map((compte) => (
-                <tr key={compte.id} style={compte.is_active ? undefined : { opacity: 0.55 }}>
+              {donnees.results.map((compte, i, liste) => (
+                <tr key={compte.id} style={compte.is_active ? undefined : { opacity: 0.55 }}
+                    {...apercu.ligne(compte, i, liste)}>
                   <td>{compte.nom_complet}</td>
                   <td className="code">{compte.username}</td>
                   <td>{compte.role_libelle}</td>
@@ -177,21 +186,24 @@ export default function Comptes() {
                     <div className="ligne" style={{ gap: 6, justifyContent: "flex-end" }}>
                       <button type="button" className="bouton bouton-secondaire"
                         style={{ height: 34, padding: "0 12px", fontSize: 13 }}
-                        onClick={() => setFormulaire(compte)}>Modifier</button>
-                      <button type="button" className="bouton bouton-secondaire"
-                        style={{ height: 34, padding: "0 12px", fontSize: 13 }}
-                        onClick={() => reinitialiser(compte)}>Mot de passe</button>
-                      <button type="button" className="bouton bouton-secondaire"
-                        style={{ height: 34, padding: "0 12px", fontSize: 13 }}
-                        onClick={() => basculerActif(compte)}>
-                        {compte.is_active ? "Fermer l'accès" : "Rouvrir"}
-                      </button>
+                        onClick={() => setFormulaire(compte)}><Icone.Modifier size={18} /> Modifier</button>
+                      <MenuActions libelle={`Autres actions pour ${compte.nom_complet || compte.username}`}
+                        actions={[
+                          { libelle: "Réinitialiser le mot de passe", Icone: Icone.Cle,
+                            onClick: () => reinitialiser(compte) },
+                          compte.is_active
+                            ? { libelle: "Fermer l'accès", Icone: Icone.Refuser, danger: true,
+                                onClick: () => basculerActif(compte) }
+                            : { libelle: "Rouvrir l'accès", Icone: Icone.Valider,
+                                onClick: () => basculerActif(compte) },
+                        ]} />
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+          {apercu.panneau}
         </div>
       )}
 
@@ -230,7 +242,7 @@ function Boite({ titre, children }) {
   return (
     <div role="dialog" aria-modal="true" aria-label={titre}
       style={{ position: "fixed", inset: 0, background: "rgba(5,10,8,0.72)", display: "flex",
-               alignItems: "center", justifyContent: "center", padding: 24, zIndex: 30,
+               alignItems: "center", justifyContent: "center", padding: 24, zIndex: 1900,
                overflowY: "auto" }}>
       <div className="panneau pile" style={{ gap: 14, width: "100%", maxWidth: 480, margin: "auto" }}>
         <h2>{titre}</h2>
@@ -261,7 +273,7 @@ function MotDePasseProvisoire({ nom, mot_de_passe, onFermer }) {
           {copie ? "Copié" : "Copier"}
         </button>
         <button type="button" className="bouton bouton-secondaire" onClick={onFermer}>
-          Fermer
+          <Icone.Fermer size={18} /> Fermer
         </button>
       </div>
       <p className="message-erreur" style={{ marginBottom: 0 }}>
@@ -546,20 +558,20 @@ function ExamenDemande({ demande, onFermer, onFini }) {
       <div className="ligne" style={{ gap: 10, justifyContent: "space-between",
            flexWrap: "wrap" }}>
         <button type="button" className="bouton bouton-secondaire" onClick={onFermer}>
-          Plus tard
+          <Icone.Attendre size={18} /> Plus tard
         </button>
         <div className="ligne" style={{ gap: 10 }}>
           {refus ? (
             <>
               <button type="button" className="bouton bouton-secondaire"
-                onClick={() => setRefus(false)}>Revenir</button>
+                onClick={() => setRefus(false)}><Icone.Retour size={18} /> Revenir</button>
               <button type="button" className="bouton bouton-alerte" disabled={envoi || !motif}
-                onClick={() => agir("refuser")}>Confirmer le refus</button>
+                onClick={() => agir("refuser")}><Icone.Refuser size={18} /> Confirmer le refus</button>
             </>
           ) : (
             <>
               <button type="button" className="bouton bouton-secondaire"
-                onClick={() => setRefus(true)}>Refuser</button>
+                onClick={() => setRefus(true)}><Icone.Refuser size={18} /> Refuser</button>
               <button type="button" className="bouton" disabled={envoi}
                 onClick={() => agir("valider")}>
                 {envoi ? "Enregistrement…" : "Ouvrir l'accès"}

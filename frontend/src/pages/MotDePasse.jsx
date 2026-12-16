@@ -46,7 +46,7 @@ export default function MotDePasse() {
   return (
     <div className="pile" style={{ gap: 20, maxWidth: 520 }}>
       <div className="pile" style={{ gap: 4 }}>
-        <h1 style={{ fontSize: 32 }}>
+        <h1>
           {oblige ? "Choisissez votre mot de passe" : "Changer mon mot de passe"}
         </h1>
         <span className="etiquette">

@@ -3,6 +3,8 @@ import { api } from "../api/client.js";
 import { useAuth } from "../api/Authentification.jsx";
 import { useApi } from "../composants/useApi.js";
 import { ariary } from "../public/panier.js";
+import * as Icone from "../composants/Icones.jsx";
+import { ligneOuvrante } from "../composants/Page.jsx";
 
 const STATUTS = [
   ["", "Toutes"],
@@ -33,7 +35,7 @@ export default function Commandes() {
   return (
     <div className="pile" style={{ gap: 20 }}>
       <div className="pile" style={{ gap: 4 }}>
-        <h1 style={{ fontSize: 36 }}>Commandes</h1>
+        <h1>Commandes</h1>
         <span className="etiquette">
           {donnees ? `${donnees.count} commande(s)` : "…"}
           {tableau?.a_preparer ? ` · ${tableau.a_preparer} à préparer` : ""}
@@ -84,7 +86,8 @@ export default function Commandes() {
             </thead>
             <tbody>
               {donnees.results.map((commande) => (
-                <tr key={commande.id}>
+                <tr key={commande.id}
+                    {...ligneOuvrante(() => setOuverte(commande.id), `Ouvrir la commande ${commande.numero}`)}>
                   <td className="code" style={{ fontWeight: 600 }}>{commande.numero}</td>
                   <td>{commande.client_nom}</td>
                   <td>{commande.nombre_articles}</td>
@@ -103,7 +106,7 @@ export default function Commandes() {
                   <td>
                     <button type="button" className="bouton bouton-secondaire"
                       style={{ height: 36 }} onClick={() => setOuverte(commande.id)}>
-                      Ouvrir
+                      Ouvrir <Icone.Ouvrir size={16} />
                     </button>
                   </td>
                 </tr>
@@ -164,7 +167,7 @@ function FicheCommande({ id, peutGerer, onFermer, onChange }) {
   return (
     <div role="dialog" aria-modal="true" aria-label="Commande"
       style={{ position: "fixed", inset: 0, background: "rgba(5,10,8,0.72)", display: "flex",
-               alignItems: "center", justifyContent: "center", padding: 24, zIndex: 20,
+               alignItems: "center", justifyContent: "center", padding: 24, zIndex: 1900,
                overflowY: "auto" }}>
       <div className="panneau pile" style={{ gap: 18, width: "100%", maxWidth: 700, margin: "auto" }}>
         {chargement || !donnees ? (
@@ -250,7 +253,7 @@ function FicheCommande({ id, peutGerer, onFermer, onChange }) {
                       value={reference} onChange={(e) => setReference(e.target.value)} />
                     <button type="button" className="bouton" disabled={envoi}
                       onClick={() => agir("paiement", { mode, montant: reste, reference })}>
-                      Encaisser {ariary(reste)}
+                      <Icone.Encaisser size={18} /> Encaisser {ariary(reste)}
                     </button>
                   </div>
                 )}
@@ -259,19 +262,19 @@ function FicheCommande({ id, peutGerer, onFermer, onChange }) {
                   {donnees.statut === "PAYEE" && (
                     <button type="button" className="bouton" disabled={envoi}
                       onClick={() => agir("preparer")}>
-                      Préparer et sortir du stock
+                      <Icone.Preparer size={18} /> Préparer et sortir du stock
                     </button>
                   )}
                   {donnees.statut === "EN_PREPARATION" && (
                     <button type="button" className="bouton" disabled={envoi}
                       onClick={() => agir("marquer", { statut: "PRETE" })}>
-                      Marquer prête
+                      <Icone.Terminer size={18} /> Marquer prête
                     </button>
                   )}
                   {donnees.statut === "PRETE" && (
                     <button type="button" className="bouton" disabled={envoi}
                       onClick={() => agir("marquer", { statut: "RETIREE" })}>
-                      Marquer retirée
+                      <Icone.Valider size={18} /> Marquer retirée
                     </button>
                   )}
                   {!["RETIREE", "ANNULEE"].includes(donnees.statut) && (
@@ -287,7 +290,7 @@ function FicheCommande({ id, peutGerer, onFermer, onChange }) {
             <div className="ligne" style={{ gap: 10, justifyContent: "flex-end" }}>
               <BoutonFacture commande={donnees} />
               <button type="button" className="bouton bouton-secondaire" onClick={onFermer}>
-                Fermer
+                <Icone.Fermer size={18} /> Fermer
               </button>
             </div>
           </>

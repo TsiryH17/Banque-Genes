@@ -8,3 +8,5 @@ openpyxl>=3.1
 reportlab>=4.0
 qrcode>=7.4
 Pillow>=10.0
+# Lecture des shapefiles du BD100, en Python pur : pas de GDAL à installer.
+pyshp>=2.3

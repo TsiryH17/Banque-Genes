@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useApi } from "../composants/useApi.js";
+import * as Icone from "../composants/Icones.jsx";
+import { useApercu } from "../composants/Page.jsx";
+import { decrireLot } from "../composants/apercus.jsx";
 
 const USAGES = [
   ["", "Tous les usages"],
@@ -11,6 +14,7 @@ const USAGES = [
 
 /* Même page pour « Stocks » et « Viabilité » : seule la pré-sélection change. */
 export default function Stocks({ seulementBloques = false }) {
+  const apercu = useApercu({ decrire: decrireLot, libelle: "Voir le lot" });
   const [usage, setUsage] = useState("");
   const [page, setPage] = useState(1);
 
@@ -22,7 +26,7 @@ export default function Stocks({ seulementBloques = false }) {
   return (
     <div className="pile" style={{ gap: 20 }}>
       <div className="pile" style={{ gap: 4 }}>
-        <h1 style={{ fontSize: 36 }}>{seulementBloques ? "Lots à régénérer" : "Stocks"}</h1>
+        <h1>{seulementBloques ? "Lots à régénérer" : "Stocks"}</h1>
         <span className="etiquette">
           {donnees ? `${donnees.count} lot(s)` : "…"}
           {seulementBloques && " · sous le seuil de viabilité ou de quantité"}
@@ -58,8 +62,8 @@ export default function Stocks({ seulementBloques = false }) {
                 </tr>
               </thead>
               <tbody>
-                {donnees.results.map((lot) => (
-                  <tr key={lot.id}>
+                {donnees.results.map((lot, i, liste) => (
+                  <tr key={lot.id} {...apercu.ligne(lot, i, liste)}>
                     <td>
                       <Link to={`/admin/accessions/${lot.accession}`} className="code" style={{ fontWeight: 600 }}>
                         {lot.accession_numero}
@@ -91,14 +95,15 @@ export default function Stocks({ seulementBloques = false }) {
                 )}
               </tbody>
             </table>
+            {apercu.panneau}
           </div>
 
           <div className="ligne" style={{ gap: 12, justifyContent: "center" }}>
             <button type="button" className="bouton bouton-secondaire"
-              disabled={!donnees.previous} onClick={() => setPage((n) => n - 1)}>Précédent</button>
+              disabled={!donnees.previous} onClick={() => setPage((n) => n - 1)}><Icone.Precedent size={18} /> Précédent</button>
             <span className="etiquette">Page {page}</span>
             <button type="button" className="bouton bouton-secondaire"
-              disabled={!donnees.next} onClick={() => setPage((n) => n + 1)}>Suivant</button>
+              disabled={!donnees.next} onClick={() => setPage((n) => n + 1)}>Suivant <Icone.Suivant size={16} /></button>
           </div>
         </>
       )}

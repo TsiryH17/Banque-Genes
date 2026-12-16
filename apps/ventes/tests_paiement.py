@@ -159,7 +159,7 @@ class DeclarationDuPaiement(Base):
     def setUp(self):
         super().setUp()
         NumeroPaiement.objects.create(mode=Paiement.Mode.MVOLA, numero="034 00 000 00",
-                                      titulaire="FOFIFA — Banque de gènes", ordre=1)
+                                      titulaire="FOFIFA — Semences", ordre=1)
         self.commande = self.commande_simple()
         Paiement.objects.create(commande=self.commande, mode=Paiement.Mode.MVOLA,
                                 montant=self.commande.total,

@@ -1,4 +1,4 @@
-"""Indicateurs annuels de la banque de gènes.
+"""Indicateurs annuels de la collection de semences.
 
 Pensé pour les rapports : conservation, distribution et ventes d'une année,
 dans des chiffres qu'on peut recopier tels quels sans rien ressaisir.

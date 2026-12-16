@@ -70,7 +70,7 @@ export default function DemandeAcces() {
             Tant que la demande n'est pas validée, la connexion est refusée.
             C'est normal.
           </p>
-          <Link to="/admin" className="bouton">Retour à la connexion</Link>
+          <Link to="/admin" className="bouton"><Icone.Retour size={18} /> Retour à la connexion</Link>
         </div>
       </div>
     );

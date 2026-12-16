@@ -69,7 +69,7 @@ def commande_enregistree(commande):
         + (f" — {commande.site_retrait.nom}" if commande.site_retrait else "")
         + "\n\nLe FOFIFA vous recontacte au numéro indiqué pour confirmer le "
         "paiement. Vous pouvez suivre votre commande sur le site avec ce numéro "
-        "et votre téléphone.\n\nBanque de gènes du FOFIFA")
+        "et votre téléphone.\n\nSemences FOFIFA")
 
 
 def commande_prete(commande):
@@ -82,7 +82,7 @@ def commande_prete(commande):
         f"Votre commande {commande.numero} est prête — FOFIFA",
         f"Bonjour {client.nom},\n\n"
         f"Votre commande {commande.numero} est prête à {lieu}.\n\n"
-        "Banque de gènes du FOFIFA")
+        "Semences FOFIFA")
 
 
 def demande_decidee(demande):
@@ -92,10 +92,10 @@ def demande_decidee(demande):
                  f"Accord applicable : {demande.get_type_accord_display()} "
                  f"({demande.numero_accord}).\n\n"
                  "Le matériel sera expédié et vous recevrez le bordereau d'envoi.\n\n"
-                 "Banque de gènes du FOFIFA")
+                 "Semences FOFIFA")
     else:
         sujet = f"Demande {demande.reference} refusée"
         corps = (f"Bonjour,\n\nVotre demande {demande.reference} ne peut pas être "
                  f"satisfaite.\n\nMotif : {demande.motif_decision}\n\n"
-                 "Banque de gènes du FOFIFA")
+                 "Semences FOFIFA")
     envoyer_courriel(demande.courriel, sujet, corps)
